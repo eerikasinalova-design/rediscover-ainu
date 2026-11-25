@@ -1,10 +1,13 @@
 // ================================================================
-// Rediscover Ainu — page script.
-// Three responsibilities, all quiet by design:
-//   1. lazy GLB viewers (relief, cabinet, six table figures) that
-//      free their WebGL context when scrolled away,
-//   2. the 120-frame carving player,
-//   3. the EN / JA / SK switcher for the hero and CTA strings.
+// Rediscover Ainu — the scroll build's glue.
+//   1. lazy GLB viewers that free their WebGL context when scrolled
+//      away (hero cabinet is scroll-spun; cast + close are drag
+//      turntables; everything falls back to its poster),
+//   2. the cast exhibit (one viewer, the list swaps the model),
+//   3. honest verify-state publishers for the two bespoke stages
+//      (hero cabinet angle, carve gauge depth — both functions of
+//      scroll, never of ambient animation),
+//   4. the EN / JA / SK switcher for hero + close strings.
 // three.js arrives through the import map in index.astro.
 // ================================================================
 
@@ -27,8 +30,6 @@ const draco = new DRACOLoader();
 draco.setDecoderPath('models/draco/');
 const gltfLoader = new GLTFLoader();
 gltfLoader.setDRACOLoader(draco);
-
-const sharedEnv = { texture: null, pmrem: null };
 
 function environmentFor(renderer) {
   // One PMREM environment per renderer context (GPU resources are
@@ -55,15 +56,17 @@ function frameObject(camera, object, fov, margin, aspect) {
   camera.position.set(center.x, center.y + size.y * 0.04, center.z + dist);
   camera.lookAt(center.x, center.y, center.z);
   camera.updateProjectionMatrix();
-  return { center, dist };
+  return { center, size, dist };
 }
 
 function createViewer(frame) {
   const src = frame.dataset.product;
-  const tile = frame.dataset.productPlace === 'tile';
-  const fov = Number(frame.dataset.viewFov || (tile ? 32 : 30));
-  const margin = Number(frame.dataset.viewMargin || (tile ? 1.3 : 1.22));
-  const speed = Number(frame.dataset.viewRotate || (tile ? 0.9 : 0.7));
+  const scrollSpun = frame.dataset.viewMode === 'scroll';
+  const fov = Number(frame.dataset.viewFov || 30);
+  const margin = Number(frame.dataset.viewMargin || 1.22);
+  const speed = Number(frame.dataset.viewRotate || 0.7);
+  const bgNone = frame.dataset.viewBg === 'none'; // float on the page ground
+  const bgHex = frame.dataset.viewBg || '#0A0806';
   const poster = frame.querySelector('.view__poster');
   const canvas = document.createElement('canvas');
   canvas.className = 'view__canvas';
@@ -82,7 +85,7 @@ function createViewer(frame) {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   } catch {
-    return { dispose() {} }; // poster stays; no error copy anywhere
+    return { dispose() {}, setP() {}, load() {} }; // poster stays; no error copy anywhere
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -90,10 +93,7 @@ function createViewer(frame) {
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  // The frame's ground, painted by the renderer: an exact match to the
-  // section (a Color background clears, it is not tone mapped). If the
-  // GL stack is broken the background never paints and the poster shows.
-  scene.background = new THREE.Color(frame.dataset.viewBg || '#0d0a07');
+  if (!bgNone) scene.background = new THREE.Color(bgHex);
   const env = environmentFor(renderer);
   scene.environment = env.texture;
   scene.environmentIntensity = 0.5;
@@ -130,10 +130,10 @@ function createViewer(frame) {
     });
   };
 
-  const loadModel = (src) => {
+  const loadModel = (next) => {
     const token = ++loadToken;
     gltfLoader.load(
-      src,
+      next || src,
       (gltf) => {
         if (disposed || token !== loadToken) return;
         if (model) {
@@ -144,20 +144,15 @@ function createViewer(frame) {
         scene.add(model);
         resize();
         fit = frameObject(camera, model, fov, margin, frame.clientWidth / frame.clientHeight);
-        if (controls) {
-          controls.target.copy(fit.center);
-          controls.minDistance = fit.dist * 0.55;
-          controls.maxDistance = fit.dist * 1.7;
-          controls.update();
-        } else if (fit) {
+        if (!controls && !scrollSpun) {
           controls = new OrbitControls(camera, renderer.domElement);
           controls.enableDamping = true;
           controls.dampingFactor = 0.06;
           controls.enablePan = false;
-          controls.enableZoom = !tile;
+          controls.enableZoom = false; // the wheel belongs to the page
           controls.autoRotate = AUTO_ROTATE;
           controls.autoRotateSpeed = speed;
-          if (tile && COARSE) controls.enabled = false; // phones: turntable only
+          if (COARSE) controls.enabled = false; // phones: turntable only
           controls.addEventListener('start', () => {
             controls.autoRotate = false;
             clearTimeout(resumeTimer);
@@ -167,9 +162,8 @@ function createViewer(frame) {
             resumeTimer = setTimeout(() => { controls.autoRotate = AUTO_ROTATE; }, 3000);
           });
           controls.target.copy(fit.center);
-          controls.minDistance = fit.dist * 0.55;
-          controls.maxDistance = fit.dist * 1.7;
           controls.update();
+          renderer.domElement.style.touchAction = 'pan-y'; // controls force 'none'; give scroll back
         }
         if (visible) raf = requestAnimationFrame(loop);
       },
@@ -183,12 +177,10 @@ function createViewer(frame) {
 
   loadModel(src);
 
-  const clock = { last: 0 };
   // The poster leaves only when the frame really draws the model: a
   // broken shader stack renders an empty frame and the poster stays.
-  // The expected ground is compared in sRGB bytes (the framebuffer's
-  // space), not the scene colour's linear components.
-  const bgHex = frame.dataset.viewBg || '#0d0a07';
+  // Opaque grounds are compared in sRGB bytes (the framebuffer's
+  // space); transparent grounds fall back to the zero-pixel count.
   const bgBytes = [parseInt(bgHex.slice(1, 3), 16), parseInt(bgHex.slice(3, 5), 16), parseInt(bgHex.slice(5, 7), 16)];
   const hasContent = () => {
     try {
@@ -203,9 +195,10 @@ function createViewer(frame) {
           const k = ((yi * h / N | 0) * w + (xi * w / N | 0)) * 4;
           const r = buf[k], g = buf[k + 1], b = buf[k + 2];
           if (r < 8 && g < 8 && b < 8) zero++;
-          if (Math.abs(r - bgBytes[0]) > 24 || Math.abs(g - bgBytes[1]) > 24 || Math.abs(b - bgBytes[2]) > 24) diff++;
+          if (!bgNone && (Math.abs(r - bgBytes[0]) > 24 || Math.abs(g - bgBytes[1]) > 24 || Math.abs(b - bgBytes[2]) > 24)) diff++;
         }
       }
+      if (bgNone) return zero < N * N * 0.85;
       return zero < N * N * 0.9 && diff > 4;
     } catch { return true; } // unreadable: assume it drew
   };
@@ -219,7 +212,6 @@ function createViewer(frame) {
         if (poster) poster.style.visibility = 'hidden';
       }
     }
-    clock.last = t;
     raf = requestAnimationFrame(loop);
   };
 
@@ -228,13 +220,44 @@ function createViewer(frame) {
     const h = frame.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    if (fit && controls) {
+    if (fit) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     }
   };
   const ro = new ResizeObserver(resize);
   ro.observe(frame);
+
+  /* the hero cabinet: scroll IS the turntable. p arrives from the
+     act's --sc-p; a horizontal drag swings it on top of that. */
+  let dragOffset = 0;
+  let dragging = false;
+  let lastX = 0;
+  if (scrollSpun) {
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+    });
+    addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      dragOffset += (e.clientX - lastX) * 0.006;
+      lastX = e.clientX;
+    });
+    addEventListener('pointerup', () => { dragging = false; });
+    addEventListener('pointercancel', () => { dragging = false; });
+  }
+  const setP = (p) => {
+    if (!model || !fit || !scrollSpun) return;
+    model.rotation.y = -0.55 + p * 2.4 + dragOffset;
+    const d = fit.dist * (1 - p * 0.06); // the camera leans in as you approach
+    camera.position.set(fit.center.x, fit.center.y + fit.size.y * 0.04, fit.center.z + d);
+    camera.lookAt(fit.center.x, fit.center.y, fit.center.z);
+  };
+  const angleDeg = () => {
+    if (!model) return null;
+    const deg = (model.rotation.y * 180 / Math.PI) % 360;
+    return Math.round((deg + 360) % 360);
+  };
 
   function dispose() {
     disposed = true;
@@ -271,10 +294,12 @@ function createViewer(frame) {
       cancelAnimationFrame(raf);
       raf = 0;
     },
-    load(src, label) {
-      loadModel(src);
+    load(next, label) {
+      loadModel(next);
       if (label) canvas.setAttribute('aria-label', label);
     },
+    setP,
+    angleDeg,
     dispose,
   };
 }
@@ -326,99 +351,188 @@ if (castList && castView) {
 }
 
 /* ----------------------------------------------------------------
-   The carving player — 120 sampled frames of the 480-frame render
+   Honest verify-state: the two bespoke stages publish signatures of
+   painted values, and both are functions of scroll (and explicit
+   user drag) only. No ambient rotation is published — an
+   ever-changing signature would make every dead-scroll check moot.
    ---------------------------------------------------------------- */
 
-const stage = document.getElementById('carve-frame');
-if (stage) {
-  const FRAMES = 120;
-  const STEP = 4;
-  const FPS = 18;
-  const playBtn = document.getElementById('carve-play');
-  const scrub = document.getElementById('carve-scrub');
-  const count = document.getElementById('carve-count');
-  const srcFor = (i) => 'frames/f' + String(1 + i * STEP).padStart(4, '0') + '.jpg';
-  const cache = new Map();
-  const fetchFrame = (i) => {
-    if (!cache.has(i)) {
-      const im = new Image();
-      im.src = srcFor(i);
-      cache.set(i, im);
+const heroAct = document.querySelector('.act-hero');
+const heroStage = heroAct ? heroAct.querySelector('[data-sc-stage]') : null;
+const carveAct = document.querySelector('.act-carve');
+const carveStage = carveAct ? carveAct.querySelector('[data-sc-stage]') : null;
+const closeAct = document.querySelector('.act-close');
+const closeStage = closeAct ? closeAct.querySelector('[data-sc-stage]') : null;
+
+const publish = () => {
+  if (heroAct && heroStage) {
+    const p = parseFloat(heroAct.style.getPropertyValue('--sc-p')) || 0;
+    const v = viewers.get(document.querySelector('.hero-viewer'));
+    if (v) {
+      v.setP(p);
+      const deg = v.angleDeg();
+      if (deg !== null) heroStage.dataset.scVerifyState = 'cabinet=' + deg;
     }
-  };
-  for (let k = 50; k < 56; k++) fetchFrame(k);
-
-  let i = 50;
-  let playing = false;
-  let raf = 0;
-  let last = 0;
-
-  const show = (n) => {
-    i = ((n % FRAMES) + FRAMES) % FRAMES;
-    fetchFrame(i);
-    stage.src = srcFor(i);
-    scrub.value = String(i);
-    count.textContent = (1 + i * STEP) + ' / 480';
-  };
-
-  const tick = (t) => {
-    if (!playing) return;
-    if (t - last >= 1000 / FPS) {
-      last = t;
-      show(i + 1);
+  }
+  if (carveAct && carveStage) {
+    const p = parseFloat(carveAct.style.getPropertyValue('--sc-p')) || 0;
+    const depth = Math.round(p * 100);
+    const stage = p >= 0.78 ? 4 : p >= 0.62 ? 3 : p >= 0.44 ? 2 : p >= 0.24 ? 1 : 0;
+    carveStage.dataset.scVerifyState = 'depth=' + depth + ' stage=' + stage;
+  }
+  if (closeAct && closeStage) {
+    // The close is an authored hold: declare it only while it actually
+    // holds (the act covers the viewport's middle), never page-wide.
+    const r = closeAct.getBoundingClientRect();
+    const holding = r.top <= innerHeight * 0.5 && r.bottom >= innerHeight * 0.5;
+    if (holding) {
+      closeStage.setAttribute('data-sc-verify-state', 'relief=ready');
+      closeStage.setAttribute('data-sc-verify-hold', 'true');
+    } else {
+      closeStage.removeAttribute('data-sc-verify-state');
+      closeStage.removeAttribute('data-sc-verify-hold');
     }
-    raf = requestAnimationFrame(tick);
-  };
-
-  const setPlaying = (on) => {
-    playing = on;
-    playBtn.setAttribute('aria-pressed', String(on));
-    playBtn.setAttribute('aria-label', on ? 'Pause the carving sequence' : 'Play the carving sequence');
-    if (on) raf = requestAnimationFrame(tick);
-    else cancelAnimationFrame(raf);
-  };
-
-  playBtn.addEventListener('click', () => setPlaying(!playing));
-  scrub.addEventListener('input', () => {
-    if (playing) setPlaying(false);
-    show(Number(scrub.value));
-  });
-  new IntersectionObserver((entries) => {
-    if (!entries[0].isIntersecting && playing) setPlaying(false);
-  }, { threshold: 0.15 }).observe(stage);
-}
+  }
+  requestAnimationFrame(publish);
+};
+requestAnimationFrame(publish);
 
 /* ----------------------------------------------------------------
-   Language switcher — hero and CTA strings only
+   Language switcher — hero, question, close and cast strings.
+   Kinetic headlines that were already split keep their engine-split
+   state; a swap replaces their text and they render plain (fully
+   legible, no re-animation), which is the graceful path.
    ---------------------------------------------------------------- */
 
 const DICT = {
   en: {
-    'hero.kicker': 'Rediscover Ainu — a kappa legend from Jozankei',
-    'hero.title': 'The kappa relief',
-    'hero.lede': 'A kappa carved frame by frame, staged in a Pepper\u2019s ghost cabinet at the dinner table.',
-    'cta.3d': 'See it in 3D',
-    'cta.film': 'Watch the film',
-    'close.title': 'See it at the table.',
-    'close.cta': 'See it in 3D',
+    'hero.kicker': 'A kappa legend from Jozankei',
+    'hero.title': 'Carved for the dinner table.',
+    'hero.lede': 'A kappa carved frame by frame, standing in the wood. Tonight it waits at a table in Jozankei.',
+    'cta.stand': 'Stand at the table',
+    'question.line': 'Before the kappa could stand at the table, someone had to take it out of the wood.',
+    'question.note': '4,181 frames of chisel work, rendered one by one.',
+    'carve.1': 'A block of pale wood, and something waiting in it.',
+    'carve.2': 'The first pass opens the surface.',
+    'carve.3': 'Scales. The dish. The water.',
+    'carve.4': 'The face arrives under your hand.',
+    'carve.peak': 'You carved the kappa yourself.',
+    'table.title': 'The cabinet at your table',
+    'table.body': 'A walnut cabinet the size of a night stand stands beside the table. A projector bounces the film off a pane of glass set at forty-five degrees, and the kappa appears to stand inside the wood.',
+    'table.r1': 'Height',
+    'table.r2': 'Glass',
+    'table.r3': 'Film',
+    'table.r4': 'Languages',
+    'screens.title': 'The animatics',
+    'screens.body': 'The legend, drawn and narrated. The final print waits at the end of this page.',
+    'screens.en': 'English',
+    'screens.enNote': 'The legend, told in one minute and forty-five seconds.',
+    'screens.bench': 'At the bench',
+    'screens.benchNote': 'Five seconds from the workshop, on loop.',
+    'cast.title': 'Cast & Crew of the Table',
+    'cast.body': 'Five people and a kappa sat at this table. Choose a name; the figure turns.',
+    'cast.n1': 'The waitress',
+    'cast.r1': 'Presents the carved box',
+    'cast.n2': 'The man at the window',
+    'cast.r2': 'Lifts his beer to the snow',
+    'cast.n3': 'The guest in cream',
+    'cast.r3': 'Leans in to see the box',
+    'cast.n4': 'The guest in black',
+    'cast.r4': 'Watches the kappa appear',
+    'cast.n5': 'The elder in gray',
+    'cast.r5': 'Turns from the table to look',
+    'cast.n6': 'The kappa',
+    'cast.r6': 'Carved at the end of this page',
+    'close.title': 'It waits at the table.',
+    'close.lede': 'Carved, staged, and lit. The rest happens in the room.',
+    'close.cta': 'Carve it again',
+    'films.label': 'The final print',
   },
   ja: {
-    'hero.kicker': 'Rediscover Ainu — ジョザンケイのカッパ伝承',
-    'hero.title': 'カッパのレリーフ',
-    'hero.lede': '一枚ずつ彫り上げたカッパを、ペッパーズゴーストのキャビネットで食卓へ。',
-    'cta.3d': '3Dで見る',
-    'cta.film': '映画を見る',
-    'close.title': '食卓でご覧ください。',
-    'close.cta': '3Dで見る',
+    'hero.kicker': 'ジョザンケイのカッパ伝承',
+    'hero.title': '食卓のために彫られたカッパ。',
+    'hero.lede': '一枚ずつ彫り上げたカッパが、木の中に立っています。今夜はジョザンケイの食卓で待っています。',
+    'cta.stand': 'テーブルの前に立つ',
+    'question.line': 'カッパが食卓に立つ前に、誰かが木から取り出さなければなりませんでした。',
+    'question.note': '4,181フレームの彫刻作業を、一つずつレンダリング。',
+    'carve.1': '淡い木の塊と、その中で待つ何か。',
+    'carve.2': '最初の一刃が表面を開く。',
+    'carve.3': '鱗。皿。水。',
+    'carve.4': '顔が手元で現れる。',
+    'carve.peak': 'カッパはあなたが彫った。',
+    'table.title': '食卓のそばのキャビネット',
+    'table.body': 'ナイトスタンドほどの大きさのウォールナットのキャビネットが食卓のそばに立ち、プロジェクターが45度のガラスに映像を反射させ、カッパが木の中に立って見えます。',
+    'table.r1': '高さ',
+    'table.r2': 'ガラス',
+    'table.r3': '映画',
+    'table.r4': '言語',
+    'screens.title': '絵コンテ',
+    'screens.body': '伝承を絵と声で。完成版はこのページの末尾に。',
+    'screens.en': '英語',
+    'screens.enNote': '伝承を1分45秒で。',
+    'screens.bench': '作業台にて',
+    'screens.benchNote': '工房の5秒、ループで。',
+    'cast.title': '食卓のキャストとクルー',
+    'cast.body': '五人と一匹のカッパがこの食卓に座りました。名前を選ぶと、像が回ります。',
+    'cast.n1': 'ウェイトレス',
+    'cast.r1': '彫られた箱を運ぶ',
+    'cast.n2': '窓辺の男',
+    'cast.r2': '雪に向かってビールを上げる',
+    'cast.n3': 'クリーム色の客',
+    'cast.r3': '箱を覗き込む',
+    'cast.n4': '黒い服の客',
+    'cast.r4': 'カッパが現れるのを見る',
+    'cast.n5': '灰色の長老',
+    'cast.r5': '食卓から振り返る',
+    'cast.n6': 'カッパ',
+    'cast.r6': 'このページの終わりに彫られています',
+    'close.title': 'カッパは食卓で待っています。',
+    'close.lede': '彫り、舞台を整え、灯りを入れました。あとは部屋の中で起こります。',
+    'close.cta': 'もう一度彫る',
+    'films.label': '完成版',
   },
   sk: {
-    'hero.kicker': 'Rediscover Ainu — kappa legenda z Jozankei',
-    'hero.title': 'Kappa reliéf',
-    'hero.lede': 'Kappa vytesaná snímku po snímke, v skrinke Pepper\u2019s ghost pri hostinnej tabuľi.',
-    'cta.3d': 'Pozrite si ju v 3D',
-    'cta.film': 'Pozrite si film',
-    'close.title': 'Uvidíte ju pri stole.',
-    'close.cta': 'Pozrite si ju v 3D',
+    'hero.kicker': 'Kappa legenda z Jozankei',
+    'hero.title': 'Vytesané pre večeru.',
+    'hero.lede': 'Kappa vytesaná snímku po snímke stojí v dreve. Dnes večer čaká pri stole v Jozankei.',
+    'cta.stand': 'Postavte sa k stolu',
+    'question.line': 'Skôr než kappa mohla stáť pri stole, niekto ju musel vybrať z dreva.',
+    'question.note': '4 181 snímok rytia, vykreslených jedna za druhou.',
+    'carve.1': 'Blok svetlého dreva a niečo, čo v ňom čaká.',
+    'carve.2': 'Prvý ťah otvára povrch.',
+    'carve.3': 'Šupiny. Miska. Voda.',
+    'carve.4': 'Tvár sa rodí pod vašou rukou.',
+    'carve.peak': 'Kappu ste vytesali sami.',
+    'table.title': 'Skriňa pri vašom stole',
+    'table.body': 'Orechová skriňa veľkosti nočného stolíka stojí pri stole. Projektor odrazí film na sklo nastavené na štyridsaťpätť stupňov a kappa sa javí stáť v dreve.',
+    'table.r1': 'Výška',
+    'table.r2': 'Sklo',
+    'table.r3': 'Film',
+    'table.r4': 'Jazyky',
+    'screens.title': 'Animatiky',
+    'screens.body': 'Legenda, nakreslená a rozprávaná. Konečná verzia čaká na konci tejto stránky.',
+    'screens.en': 'Po anglicky',
+    'screens.enNote': 'Legenda za minútu a štyridsaťpäť sekúnd.',
+    'screens.bench': 'Pri dielni',
+    'screens.benchNote': 'Pätť sekúnd z dielne, v slzučke.',
+    'cast.title': 'Obsadenie stola',
+    'cast.body': 'Pri tomto stole sedelo päť ľudí a jedna kappa. Vyberte meno; figura sa otočí.',
+    'cast.n1': 'Čašníčka',
+    'cast.r1': 'Nesie vytesanú skrinku',
+    'cast.n2': 'Muž pri okne',
+    'cast.r2': 'Zdvíha pivo k snehu',
+    'cast.n3': 'Hosť v krémovej',
+    'cast.r3': 'Nakláňa sa ku skrinke',
+    'cast.n4': 'Hosťka v čiernej',
+    'cast.r4': 'Sleduje, ako sa kappa zjaví',
+    'cast.n5': 'Sedý v šedom',
+    'cast.r5': 'Otočí sa od stola',
+    'cast.n6': 'Kappa',
+    'cast.r6': 'Vytesaná na konci tejto stránky',
+    'close.title': 'Čaká pri stole.',
+    'close.lede': 'Vytesané, uvádzané, osvetlené. Zvyšok sa odohrá v miestnosti.',
+    'close.cta': 'Vytešajte ju znova',
+    'films.label': 'Konečná verzia',
   },
 };
 

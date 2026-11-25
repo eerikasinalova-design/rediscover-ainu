@@ -1,360 +1,219 @@
 ---
-// Rediscover Ainu — the presentation page.
-// Design system: assets/system.css (+ layout, cards, motion, backgrounds,
-// icons) loaded unedited from the design kit. Page-only styles live in
-// assets/page.css; viewers, the carve player and the language switcher
-// live in assets/page.js.
+// Rediscover Ainu — the scroll build ("table").
+// Grammar: filmic one-shot on the scrollcraft engine (assets/scrollcraft/).
+// Score: hero pin -> question flow -> carve scrub (the signature move) ->
+// table flow -> screens pan -> cast flow -> close pin. The brief, the
+// feeling curve and the engineered peak live in
+// ../../scrollcraft/builds/table/BRIEF.md
 ---
 <!doctype html>
-<html lang="en" data-type="product" data-radius="soft" data-buttons="arrow" data-motion>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Rediscover Ainu: a kappa relief for the dinner table</title>
-  <meta name="description" content="A kappa carved frame by frame and staged in a walnut Pepper's ghost cabinet at a Jozankei dinner table — the relief, the cabinet, the film and the cast, in one walk.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Rediscover Ainu: a kappa relief for the dinner table">
-  <meta property="og:description" content="A kappa carved frame by frame and staged in a walnut Pepper's ghost cabinet at a Jozankei dinner table.">
-  <meta property="og:image" content="share.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#0d0a07">
-  <meta name="site-kind" content="other">
-  <meta name="page-type" content="product">
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Rediscover Ainu · Carved for the dinner table</title>
+    <meta name="description" content="Carve the kappa out of a block of wood with your scroll wheel, then meet it standing at a dinner table in Jozankei." />
+    <meta property="og:title" content="Rediscover Ainu · Carved for the dinner table" />
+    <meta property="og:description" content="Carve the kappa out of a block of wood with your scroll wheel, then meet it standing at a dinner table in Jozankei." />
+    <meta property="og:image" content="/images/rodin_front.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0A0806" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Instrument+Sans:wdth,wght@75..100,400..600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/assets/scrollcraft/scrollcraft.css" />
+    <link rel="stylesheet" href="/assets/page.css" />
+    <script type="importmap" is:inline>
+      { "imports": { "three": "/assets/vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <span data-sc-progress></span>
+    <div class="sc-grain" aria-hidden="true"></div>
 
-  <!-- the moment loader fast-path: hide nothing before the first paint,
-       reveal after 2.5 s even if a moment fails to mount -->
-  <script is:inline>document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done')},700)</script>
-  <script is:inline>document.documentElement.classList.add('mo-js');setTimeout(function(){document.documentElement.classList.add('mo-safe')},2500)</script>
-  <link rel="modulepreload" href="assets/moments/moments.js">
-  <link rel="modulepreload" href="assets/moments/lib.js">
-  <link rel="modulepreload" href="assets/moments/photo-chapters/moment.js">
-  <link rel="modulepreload" href="assets/moments/picture-develops/moment.js">
+    <a class="skip" href="#top">Skip to the page</a>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Instrument+Sans:wdth,wght@75..100,400..600&display=swap" rel="stylesheet">
+    <header class="bar">
+      <a class="bar__mark" href="#top">Rediscover Ainu</a>
+      <nav class="bar__lang" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="ja" aria-pressed="false">JA</button>
+        <button type="button" class="lang-btn" data-lang="sk" aria-pressed="false">SK</button>
+      </nav>
+      <a class="bar__cta" href="#close" data-i18n="cta.stand">Stand at the table</a>
+    </header>
 
-  <link rel="stylesheet" href="assets/system.css">
-  <link rel="stylesheet" href="assets/ui/cards.css">
-  <link rel="stylesheet" href="assets/motion/motion.css">
-  <link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-  <link rel="stylesheet" href="assets/layout/layout.css">
-  <link rel="stylesheet" href="assets/icons/icon.css">
+    <main id="top">
 
-  <style is:inline>
-    :root {
-      --p-bg:#0d0a07; --p-surface:#15120e; --p-ink:#e9dfcf; --p-muted:#8c847a;
-      --p-accent:#c9a227; --p-accent-ink:#0d0a07; --p-action:#c9a227; --p-action-ink:#0d0a07;
-      --p-inv-bg:#e9dfcf; --p-inv-surface:#d7cebf; --p-inv-ink:#0d0a07; --p-inv-muted:#565149;
-      --p-inv-accent:#0d0a07; --p-inv-accent-ink:#e9dfcf; --p-inv-action:#0d0a07; --p-inv-action-ink:#e9dfcf;
-      --font-display:"Instrument Serif",Georgia,serif;
-      --font-text:"Instrument Sans",system-ui,sans-serif;
-      --display-weight:400; --display-tracking:-0.012em; --display-tracking-xl:-0.016em;
-      --ly-scale:1.12;
-    }
-  </style>
-  <link rel="stylesheet" href="assets/page.css">
-</head>
-<body>
+      <!-- 1 · ARRIVAL — the cabinet glowing in the dark restaurant; scroll
+           turns it toward you. The GLB is spun by page.js from the act's
+           --sc-p, so the turntable is scroll-driven, not ambient. -->
+      <section class="act-hero" data-sc-act="pin" data-sc-span="2" data-sc-drift="#0A0806" aria-label="The cabinet at the table">
+        <div data-sc-stage class="hero-stage" data-sc-spotlight>
+          <div class="hero-photo" data-sc-parallax="-0.12" aria-hidden="true">
+            <img src="/images/restaurant_reference.jpg" alt="" width="2048" height="1152" fetchpriority="high" />
+          </div>
+          <div class="sc-scrim sc-scrim--vignette" aria-hidden="true"></div>
+          <div class="hero-lamp" aria-hidden="true"></div>
+          <div class="hero-viewer" data-product="/models/cabinet_wood_web.glb" data-view-mode="scroll" data-view-fov="26" data-view-bg="none" data-view-label="The walnut Pepper's ghost cabinet. Scroll to turn it, drag to swing it.">
+            <img class="view__poster" src="/images/cabinet_reference_v2.jpg" alt="" width="1536" height="2048" fetchpriority="high" />
+          </div>
+          <div class="sc-copy sc-copy--lead hero-copy">
+            <p class="sc-label" data-sc-cue="0 0.92 0" data-i18n="hero.kicker">A kappa legend from Jozankei</p>
+            <h1 class="sc-display sc-display--xl hero-h" data-sc-cue="0 0.92 0" data-sc-kinetic="lines" data-i18n="hero.title">Carved for the dinner table.</h1>
+            <p class="sc-lede hero-lede" data-sc-cue="0 0.92 0" data-i18n="hero.lede">A kappa carved frame by frame, standing in the wood. Tonight it waits at a table in Jozankei.</p>
+          </div>
+        </div>
+      </section>
 
-<header class="nav">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Rediscover Ainu</a>
-    <nav class="nav__links" aria-label="Main">
-      <div class="nav__item">
-        <a class="nav__link" href="#relief" aria-haspopup="true" aria-expanded="false">The exhibit <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <div class="nav__menu">
-          <div class="wrap grid">
-            <div class="menu-col span-4">
-              <p class="t-label">The exhibit</p>
-              <a href="#relief">The relief<span>The kappa itself, in 3D</span></a>
-              <a href="#carving">The carving<span>Watch the chisel work</span></a>
-              <a href="#cabinet">The cabinet<span>The walnut Pepper's ghost box</span></a>
+      <!-- 2 · THE QUESTION — authored silence: one line, no media. The air
+           in front of the peak. -->
+      <section class="act-question sc-section" data-sc-act="flow" data-sc-drift="#0A0806">
+        <div class="sc-wrap question-wrap">
+          <p class="sc-lede q-line" data-sc-in data-i18n="question.line">Before the kappa could stand at the table, someone had to take it out of the wood.</p>
+          <p class="sc-body q-note" data-sc-in data-i18n="question.note">4,181 frames of chisel work, rendered one by one.</p>
+        </div>
+      </section>
+
+      <!-- 3 · THE CARVE — the signature move. Your scroll wheel is the
+           chisel: the clip scrubs through the real 4,181-frame render while
+           the depth gauge tracks each pass. -->
+      <section class="act-carve" data-sc-act="scrub" data-sc-span="3.2" data-sc-dwell="0.42" data-sc-drift="#0B0805" id="carve" aria-label="Carve the kappa">
+        <div data-sc-stage class="carve-stage">
+          <div class="carve-panel">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="/images/close_poster.jpg" />
+              <img class="sc-stage__poster" src="/videos/carve_poster.jpg" alt="" width="720" height="960" loading="lazy" />
+            </picture>
+            <video data-sc-scrub data-sc-src="/videos/carve_scrub.mp4" data-sc-src-mobile="/videos/carve_scrub_m.mp4" muted playsinline></video>
+          </div>
+          <div class="gauge" aria-hidden="true">
+            <div class="gauge__track"><div class="gauge__fill"></div></div>
+            <div class="gauge__marks">
+              <span class="gauge__mark" data-sc-cue="0 0.34 0" style="top: 0%">Sketch</span>
+              <span class="gauge__mark" data-sc-cue="0.24 0.5" style="top: 24%">Baseline</span>
+              <span class="gauge__mark" data-sc-cue="0.44 0.7" style="top: 44%">Deepening</span>
+              <span class="gauge__mark" data-sc-cue="0.62 0.88" style="top: 62%">Reveal</span>
             </div>
-            <div class="menu-col span-4">
-              <p class="t-label">Watch</p>
-              <a href="#film">The film, in English<span>The story, narrated</span></a>
-              <a href="#film">The film, in Japanese<span>日本語のナレーション</span></a>
-              <a href="#making">The making<span>Five seconds at the bench</span></a>
+            <span class="gauge__stamp" data-sc-cue="0.78 1 0.1 0.04">Carved by you</span>
+          </div>
+          <div class="sc-copy sc-copy--lead carve-copy">
+            <p class="sc-lede" data-sc-cue="0 0.34 0" data-i18n="carve.1">A block of pale wood, and something waiting in it.</p>
+            <p class="sc-lede" data-sc-cue="0.24 0.5" data-i18n="carve.2">The first pass opens the surface.</p>
+            <p class="sc-lede" data-sc-cue="0.44 0.7" data-i18n="carve.3">Scales. The dish. The water.</p>
+            <p class="sc-lede" data-sc-cue="0.62 0.88" data-i18n="carve.4">The face arrives under your hand.</p>
+            <p class="sc-display sc-display--lg peak-line" data-sc-cue="0.78 1 0.12 0.04" data-sc-kinetic="lines" data-i18n="carve.peak">You carved the kappa yourself.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 · THE TABLE — how the ghost stands in the wood. Facts, not pitch. -->
+      <section class="act-table sc-section sc-section--tight" data-sc-act="flow" data-sc-drift="#110D0A" aria-labelledby="table-h">
+        <div class="sc-wrap table-split">
+          <div class="sc-stack table-copy" data-sc-in data-sc-stagger="70">
+            <h2 class="sc-display sc-display--lg" id="table-h" data-i18n="table.title">The cabinet at your table</h2>
+            <p class="sc-body" data-i18n="table.body">A walnut cabinet the size of a night stand stands beside the table. A projector bounces the film off a pane of glass set at forty-five degrees, and the kappa appears to stand inside the wood.</p>
+            <ul class="rows" aria-label="The cabinet in numbers">
+              <li><span class="rows__name" data-i18n="table.r1">Height</span><span class="rows__value">0.8 m</span></li>
+              <li><span class="rows__name" data-i18n="table.r2">Glass</span><span class="rows__value">45°, front-silvered</span></li>
+              <li><span class="rows__name" data-i18n="table.r3">Film</span><span class="rows__value">3 minutes</span></li>
+              <li><span class="rows__name" data-i18n="table.r4">Languages</span><span class="rows__value">EN · JA · SK</span></li>
+            </ul>
+          </div>
+          <figure class="table-fig" data-sc-reveal="left" data-sc-reveal-at="0.12 0.6">
+            <img src="/images/cabinet_reference_v2.jpg" alt="The walnut cabinet with its lit display niche open" width="1536" height="2048" loading="lazy" />
+          </figure>
+        </div>
+      </section>
+
+      <!-- 5 · THE SCREENS — the films travel past on a lateral rail. -->
+      <section class="act-screens" data-sc-act="pan" data-sc-span="2.6" data-sc-drift="#110D0A" aria-labelledby="screens-h">
+        <div data-sc-stage class="screens-stage">
+          <div class="rail" data-sc-pan="0.06">
+            <div class="rail-lead sc-stack">
+              <h2 class="sc-display sc-display--md" id="screens-h" data-i18n="screens.title">The animatics</h2>
+              <p class="sc-body" data-i18n="screens.body">The legend, drawn and narrated. The final print waits at the end of this page.</p>
             </div>
-            <div class="menu-col span-4">
-              <p class="t-label">Language</p>
-              <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
-              <button type="button" class="lang-btn" data-lang="ja" aria-pressed="false">日本語</button>
-              <button type="button" class="lang-btn" data-lang="sk" aria-pressed="false">Slovenčina</button>
+            <article class="screen">
+              <div class="screen__media" data-sc-tilt="5">
+                <video src="/videos/animatic_en.mp4" poster="/videos/poster_en.jpg" controls preload="none" playsinline aria-label="The kappa legend, narrated in English"></video>
+              </div>
+              <h3 data-i18n="screens.en">English</h3>
+              <p data-i18n="screens.enNote">The legend, told in one minute and forty-five seconds.</p>
+            </article>
+            <article class="screen">
+              <div class="screen__media" data-sc-tilt="5">
+                <video src="/videos/animatic_jp.mp4" poster="/videos/poster_jp.jpg" controls preload="none" playsinline aria-label="The kappa legend, narrated in Japanese"></video>
+              </div>
+              <h3>日本語</h3>
+              <p>同じ物語、日本語のナレーション。</p>
+            </article>
+            <article class="screen">
+              <div class="screen__media" data-sc-tilt="5">
+                <video src="/videos/carver_workshop.mp4" poster="/videos/poster_workshop.jpg" autoplay muted loop playsinline preload="auto" aria-label="An elder carver working the kappa block, on loop"></video>
+              </div>
+              <h3 data-i18n="screens.bench">At the bench</h3>
+              <p data-i18n="screens.benchNote">Five seconds from the workshop, on loop.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 · THE CAST — five people and a kappa; the list swaps the model. -->
+      <section class="act-cast sc-section sc-section--tight" data-sc-act="flow" data-sc-drift="#0D0A08" aria-labelledby="cast-h">
+        <div class="sc-wrap cast-split">
+          <div class="sc-stack cast-copy" data-sc-in data-sc-stagger="60">
+            <h2 class="sc-display sc-display--lg" id="cast-h" data-i18n="cast.title">Cast &amp; Crew of the Table</h2>
+            <p class="sc-body" data-i18n="cast.body">Five people and a kappa sat at this table. Choose a name; the figure turns.</p>
+            <ul class="rows rows--cast" id="cast-list" aria-label="The figures at the table">
+              <li><button type="button" class="cast-row" aria-pressed="true" data-model="/models/character_waitress_web.glb" data-label="3D figure of the waitress"><span class="rows__name" data-i18n="cast.n1">The waitress</span><span class="rows__value" data-i18n="cast.r1">Presents the carved box</span></button></li>
+              <li><button type="button" class="cast-row" aria-pressed="false" data-model="/models/character_guest_man_left_web.glb" data-label="3D figure of the man at the window"><span class="rows__name" data-i18n="cast.n2">The man at the window</span><span class="rows__value" data-i18n="cast.r2">Lifts his beer to the snow</span></button></li>
+              <li><button type="button" class="cast-row" aria-pressed="false" data-model="/models/character_guest_woman_left_web.glb" data-label="3D figure of the guest in cream"><span class="rows__name" data-i18n="cast.n3">The guest in cream</span><span class="rows__value" data-i18n="cast.r3">Leans in to see the box</span></button></li>
+              <li><button type="button" class="cast-row" aria-pressed="false" data-model="/models/character_guest_woman_right_web.glb" data-label="3D figure of the guest in black"><span class="rows__name" data-i18n="cast.n4">The guest in black</span><span class="rows__value" data-i18n="cast.r4">Watches the kappa appear</span></button></li>
+              <li><button type="button" class="cast-row" aria-pressed="false" data-model="/models/character_guest_man_right_web.glb" data-label="3D figure of the elder in gray"><span class="rows__name" data-i18n="cast.n5">The elder in gray</span><span class="rows__value" data-i18n="cast.r5">Turns from the table to look</span></button></li>
+              <li><a class="cast-row" href="#close"><span class="rows__name" data-i18n="cast.n6">The kappa</span><span class="rows__value" data-i18n="cast.r6">Carved at the end of this page</span></a></li>
+            </ul>
+          </div>
+          <div class="cast-viewer" id="cast-view" data-product="/models/character_waitress_web.glb" data-view-fov="32" data-view-bg="none" data-view-label="3D figure at the dinner table. Drag to rotate.">
+            <img class="view__poster" src="/images/cast/cast_waitress.jpg" alt="" width="760" height="950" loading="lazy" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 · THE INVITATION — resolves face to face with the finished
+           relief. Hold cues: nothing fades out before the page ends. -->
+      <section class="act-close" data-sc-act="pin" data-sc-span="1.15" data-sc-drift="#0A0806" id="close" aria-labelledby="close-h">
+        <div data-sc-stage class="close-stage" data-sc-spotlight>
+          <div class="close-viewer" data-product="/models/kappa_relief.glb" data-view-fov="30" data-view-bg="none" data-view-rotate="0.5" data-view-label="The finished kappa relief. Drag to rotate.">
+            <img class="view__poster" src="/images/close_poster.jpg" alt="" width="720" height="960" loading="lazy" />
+          </div>
+          <div class="sc-copy sc-copy--lead close-copy">
+            <h2 class="sc-display sc-display--lg" data-sc-cue="0.06" data-sc-kinetic="lines" data-i18n="close.title">It waits at the table.</h2>
+            <p class="sc-lede" data-sc-cue="0.06" data-i18n="close.lede">Carved, staged, and lit. The rest happens in the room.</p>
+            <div class="close-films">
+              <p class="sc-label" data-i18n="films.label">The final print</p>
+              <figure class="close-film">
+                <video src="/videos/carve_final_EN.mp4" poster="/videos/final_en_poster.jpg" controls preload="none" playsinline aria-label="The finished kappa film, narrated in English"></video>
+                <figcaption>English · 2:54</figcaption>
+              </figure>
+              <figure class="close-film">
+                <video src="/videos/carve_final_JP.mp4" poster="/videos/final_jp_poster.jpg" controls preload="none" playsinline aria-label="The finished kappa film, narrated in Japanese"></video>
+                <figcaption>日本語 · 2:54</figcaption>
+              </figure>
             </div>
+            <a class="cta-solid" href="#top" data-sc-magnet="0.26" data-sc-cue="0.06" data-sc-rise="0" data-i18n="close.cta">Carve it again</a>
           </div>
+          <footer class="close-foot">
+            <span class="close-foot__mark">Rediscover Ainu</span>
+            <span>© 2026 · a hackathon build · Jozankei</span>
+          </footer>
         </div>
-      </div>
-      <div class="nav__item"><a class="nav__link" href="#film">The film</a></div>
-      <div class="nav__item"><a class="nav__link" href="#cast">The cast</a></div>
-    </nav>
-    <div class="nav__actions">
-      <a class="btn btn--primary" href="#relief" data-i18n="cta.3d">See it in 3D</a>
-    </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-  </div>
-</header>
+      </section>
 
-<main id="top">
+    </main>
 
-  <!-- ============ hero: the dealt photo hero ============ -->
-  <section class="hero hero--photo" data-enter data-calm="left" aria-labelledby="hero-h">
-    <img class="hero__bg" src="images/restaurant_reference.jpg" alt="A waitress presents a carved wooden box to four guests at a winter dinner table, a snowy harbour outside" style="--ly-pos: 30% 42%; --ly-pos-phone: 55% 38%" fetchpriority="high">
-    <div class="wrap"><div class="hero-text">
-      <div class="hero__text">
-        <p class="t-label" data-i18n="hero.kicker">Rediscover Ainu — a kappa legend from Jozankei</p>
-        <h1 id="hero-h"><span data-i18n="hero.title">The kappa relief</span></h1>
-        <p class="hero__lead" data-i18n="hero.lede">A kappa carved frame by frame, staged in a Pepper’s ghost cabinet at the dinner table.</p>
-        <div class="btn-row">
-          <a class="btn btn--primary" href="#relief" data-i18n="cta.3d">See it in 3D</a>
-          <a class="btn" href="#film" data-i18n="cta.film">Watch the film</a>
-        </div>
-      </div>
-    </div></div>
-  </section>
-
-  <!-- ============ the relief: turntable ============ -->
-  <section class="section" id="relief" aria-labelledby="relief-h">
-    <div class="wrap grid">
-      <div class="span-5 split-col">
-        <div class="section-head">
-          <h2 id="relief-h">The relief</h2>
-          <p>The first thing the guest sees: a kappa worked out of a single block of wood. Drag to turn it.</p>
-        </div>
-      </div>
-      <div class="span-7 start-6">
-        <div class="frame frame--stage" data-product="models/kappa_relief.glb" data-product-place="stage" data-view-label="Turntable view of the kappa relief — drag to rotate" data-view-fov="30" data-view-rotate="0.7">
-          <img class="view__poster" src="images/relief_poster.jpg" alt="The kappa relief mid-carve, the ornament rising from the wood" width="1080" height="1080">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ the carving, chaptered ============ -->
-  <section class="section" id="story" data-moment="photo-chapters" aria-labelledby="story-h">
-    <div class="wrap mo-ph">
-      <div class="mo-ph__head">
-        <h2 id="story-h">How the kappa was carved</h2>
-        <p>Four hundred eighty renders of chisel work. Four stages of the same cut.</p>
-      </div>
-      <ol class="mo-ph__list">
-        <li class="mo-ph__ch">
-          <figure class="mo-ph__pic"><img src="images/chapters/ch1.jpg" width="864" height="1080" alt="An uncarved cream block of wood on a dark ground" loading="lazy"></figure>
-          <h3>Stage 1</h3>
-          <p>A cream block of wood, waiting. Nothing has been cut.</p>
-        </li>
-        <li class="mo-ph__ch">
-          <figure class="mo-ph__pic"><img src="images/chapters/ch2.jpg" width="900" height="1080" alt="The first rough passes opened into the wood" loading="lazy"></figure>
-          <h3>Stage 2</h3>
-          <p>The first passes open the surface and find the figure.</p>
-        </li>
-        <li class="mo-ph__ch">
-          <figure class="mo-ph__pic"><img src="images/chapters/ch3.jpg" width="960" height="1080" alt="Scales, dish and water emerging as relief" loading="lazy"></figure>
-          <h3>Stage 3</h3>
-          <p>Scales, the dish, the water — the kappa comes forward.</p>
-        </li>
-        <li class="mo-ph__ch">
-          <figure class="mo-ph__pic"><img src="images/chapters/ch4.jpg" width="767" height="1080" alt="The finished relief, deep shadows settled" loading="lazy"></figure>
-          <h3>Stage 4</h3>
-          <p>Deep shadows settle. The cut is done.</p>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- ============ the carving player ============ -->
-  <section class="section" id="carving" aria-labelledby="carving-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="carving-h">Chiselling the kappa</h2>
-        <p>Six seconds of the carve, rendered frame by frame. Drag the slider or press play.</p>
-      </div>
-      <div class="fill">
-        <figure class="carve">
-          <div class="carve__stage">
-            <img id="carve-frame" src="frames/f0201.jpg" width="540" height="720" alt="The kappa relief being carved, one rendered frame">
-          </div>
-          <div class="carve__controls">
-            <button id="carve-play" class="carve__play" type="button" aria-pressed="false" aria-label="Play the carving sequence">
-              <svg class="ic-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
-              <svg class="ic-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>
-            </button>
-            <div class="carve__scrub-wrap">
-              <label class="carve__label" for="carve-scrub">Scrub</label>
-              <input id="carve-scrub" class="carve__scrub" type="range" min="0" max="119" step="1" value="50" aria-label="Scrub through the carving frames">
-            </div>
-            <span id="carve-count" class="carve__count">201 / 480</span>
-          </div>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ the cabinet: the one inverse band ============ -->
-  <section class="section ground-inverse" id="cabinet" aria-labelledby="cabinet-h">
-    <div class="wrap grid">
-      <div class="span-5 split-col">
-        <div class="section-head">
-          <h2 id="cabinet-h">The kappa’s cabinet</h2>
-          <p>A walnut cabinet the size of a night stand. A projector bounces the film off a pane of glass set at forty-five degrees, and the kappa appears to stand inside the wood.</p>
-        </div>
-        <ul class="rows" aria-label="The cabinet in numbers">
-          <li><span class="rows__name">Height</span><span class="rows__value">0.8 m</span></li>
-          <li><span class="rows__name">Glass</span><span class="rows__value">45°, front-silvered</span></li>
-          <li><span class="rows__name">Film</span><span class="rows__value">3 minutes</span></li>
-          <li><span class="rows__name">Languages</span><span class="rows__value">EN · JA · SK</span></li>
-        </ul>
-      </div>
-      <div class="span-7 start-6">
-        <div class="frame frame--view" data-product="models/cabinet_wood_web.glb" data-product-place="stage" data-view-bg="#e9dfcf" data-view-label="Turntable view of the walnut Pepper's ghost cabinet — drag to rotate" data-view-fov="28" data-view-rotate="1.1">
-          <img class="view__poster" src="images/cabinet_poster.jpg" alt="The walnut cabinet, textured render" width="720" height="540">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ the film: two narrations ============ -->
-  <section class="section" id="film" aria-labelledby="film-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="film-h">The kappa film</h2>
-        <p>One story, two narrations. The guest picks a language at the table.</p>
-      </div>
-      <div class="fill">
-        <div class="film-grid">
-        <article class="tile">
-          <div class="tile__media tile__media--square">
-            <video src="videos/animatic_en.mp4" poster="videos/poster_en.jpg" controls preload="metadata" playsinline aria-label="The carving story, narrated in English"></video>
-          </div>
-          <div class="tile__head">
-            <h3>The kappa legend, in English</h3>
-            <p>The legend, told in one minute and forty-five seconds.</p>
-          </div>
-        </article>
-        <article class="tile">
-          <div class="tile__media tile__media--square">
-            <video src="videos/animatic_jp.mp4" poster="videos/poster_jp.jpg" controls preload="metadata" playsinline aria-label="The carving story, narrated in Japanese"></video>
-          </div>
-          <div class="tile__head">
-            <h3>The kappa legend, in Japanese</h3>
-            <p>同じ物語、日本語のナレーション。</p>
-          </div>
-        </article>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ the making ============ -->
-  <section class="section" id="making" aria-labelledby="making-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="making-h">The kappa, at the bench</h2>
-        <p>Five seconds from the workshop: the elder carver at the block.</p>
-      </div>
-      <div class="fill">
-        <div class="making__video">
-          <video src="videos/carver_workshop.mp4" poster="videos/poster_workshop.jpg" controls preload="metadata" playsinline aria-label="An elder carver working the kappa block in his workshop"></video>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ cast & crew of the table ============ -->
-  <section class="section" id="cast" aria-labelledby="cast-h">
-    <div class="wrap grid">
-      <div class="span-5 split-col">
-        <div class="section-head">
-          <h2 id="cast-h">Cast &amp; crew of the table</h2>
-          <p>Five people and a kappa sat at this table. Choose a name; the figure turns on its own.</p>
-        </div>
-        <ul class="rows" id="cast-list" aria-label="The figures at the table">
-          <li><button type="button" class="cast-row" aria-pressed="true" data-model="models/character_waitress_web.glb" data-label="3D figure of the waitress"><span class="rows__name">The waitress</span><span class="rows__value">Presents the carved box</span></button></li>
-          <li><button type="button" class="cast-row" aria-pressed="false" data-model="models/character_guest_man_left_web.glb" data-label="3D figure of the man at the window"><span class="rows__name">The man at the window</span><span class="rows__value">Lifts his beer to the snow</span></button></li>
-          <li><button type="button" class="cast-row" aria-pressed="false" data-model="models/character_guest_woman_left_web.glb" data-label="3D figure of the guest in cream"><span class="rows__name">The guest in cream</span><span class="rows__value">Leans in to see the box</span></button></li>
-          <li><button type="button" class="cast-row" aria-pressed="false" data-model="models/character_guest_woman_right_web.glb" data-label="3D figure of the guest in black"><span class="rows__name">The guest in black</span><span class="rows__value">Watches the kappa appear</span></button></li>
-          <li><button type="button" class="cast-row" aria-pressed="false" data-model="models/character_guest_man_right_web.glb" data-label="3D figure of the elder in gray"><span class="rows__name">The elder in gray</span><span class="rows__value">Turns from the table to look</span></button></li>
-          <li><a class="cast-row" href="#relief"><span class="rows__name">The kappa</span><span class="rows__value">Carved in the relief above</span></a></li>
-        </ul>
-      </div>
-      <div class="span-7 start-6">
-        <div class="frame frame--view" id="cast-view" data-product="models/character_waitress_web.glb" data-product-place="stage" data-view-label="3D figure at the dinner table — drag to rotate" data-view-fov="32" data-view-rotate="0.9">
-          <img class="view__poster" src="images/cast/cast_waitress.jpg" alt="The waitress presenting the carved box at the dinner table" width="760" height="950">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ the finished relief, developed ============ -->
-  <section class="section" id="final" aria-labelledby="final-h">
-    <div class="wrap grid">
-      <div class="span-5 split-col">
-        <div class="section-head">
-          <h2 id="final-h">The finished relief</h2>
-          <p>The cut complete: the wading figure, the waves, the fall behind. The still the cabinet will show.</p>
-        </div>
-      </div>
-      <div class="span-7 start-6">
-        <figure class="photo-frame" data-moment="picture-develops">
-          <img src="images/rodin_front.png" width="747" height="1008" alt="The finished kappa relief: a kappa wading through a stream beneath stylised waves" loading="lazy">
-        </figure>
-      </div>
-    </div>
-  </section>
-
-</main>
-
-<footer class="footer closing" id="closing" aria-labelledby="close-h">
-  <div class="wrap">
-    <div class="closing__cta close--photo">
-      <div class="section-head">
-        <h2 id="close-h" data-i18n="close.title">See it at the table.</h2>
-      </div>
-      <a class="btn btn--primary btn--xl" href="#relief" data-i18n="close.cta">See it in 3D<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-      <div class="close__media">
-        <img src="images/cabinet_reference_v2.jpg" alt="The walnut cabinet with its lit display niche open" width="1536" height="2048" loading="lazy">
-      </div>
-    </div>
-    <div class="closing__links">
-      <div class="grid">
-        <div class="span-6 stack-5">
-          <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Rediscover Ainu</a>
-          <p class="footer__lede">A kappa legend from Jozankei, carved and staged for the dinner table. A hackathon build.</p>
-        </div>
-        <div class="span-3 start-7 footer__col">
-          <h4>The exhibit</h4>
-          <ul>
-            <li><a href="#relief">The relief</a></li>
-            <li><a href="#carving">The carving</a></li>
-            <li><a href="#cabinet">The cabinet</a></li>
-            <li><a href="#cast">The cast</a></li>
-          </ul>
-        </div>
-        <div class="span-3 footer__col">
-          <h4>Language</h4>
-          <ul>
-            <li><button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button></li>
-            <li><button type="button" class="lang-btn" data-lang="ja" aria-pressed="false">日本語</button></li>
-            <li><button type="button" class="lang-btn" data-lang="sk" aria-pressed="false">Slovenčina</button></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer__legal">
-        <span>© 2026 Rediscover Ainu · hackathon build</span>
-      </div>
-    </div>
-  </div>
-</footer>
-
-<script is:inline type="importmap">
-{ "imports": { "three": "./assets/vendor/three.module.js" } }
-</script>
-<script is:inline type="module" src="assets/system.js"></script>
-<script is:inline type="module" src="assets/layout/layout.js"></script>
-<script is:inline type="module" src="assets/motion/motion.js"></script>
-<script is:inline type="module" src="assets/page.js"></script>
-</body>
+    <script src="/assets/scrollcraft/scrollcraft.js" is:inline></script>
+    <script is:inline>ScrollCraft.mount(document.body);</script>
+    <script type="module" src="/assets/page.js" is:inline></script>
+  </body>
 </html>
