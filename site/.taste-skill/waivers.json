@@ -1,0 +1,12 @@
+[
+  {
+    "check": "shader-lint",
+    "target": "vendor/three.module.js \"common\"",
+    "reason": "Third-party three.js r169 built-in shader chunk template, not a page-authored shader; the flagged token is an #include directive name, not a variable, and renaming it would break the library."
+  },
+  {
+    "check": "shader-lint",
+    "target": "vendor/three.module.js \"gl_DrawID\"",
+    "reason": "Third-party three.js r169 built-in shader chunk template, not a page-authored shader; gl_DrawID is three's own compatibility define for WebGL2, not a page-chosen identifier."
+  }
+]

@@ -1,0 +1,11 @@
+{
+ "page": "dist/index.html",
+ "url": null,
+ "root": null,
+ "kind": "product",
+ "category": null,
+ "primary": null,
+ "rounds": 3,
+ "start": "2026-11-25T21:49:01.799Z",
+ "by": "gate.mjs --start"
+}

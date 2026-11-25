@@ -1,0 +1,348 @@
+/* ================================================================
+   Rediscover Ainu — page-specific styles ONLY.
+   The design system (assets/system.css + layout + cards + motion)
+   owns everything else. Nothing here overrides a kit contract.
+   ================================================================ */
+
+/* --- 3D viewer frames ------------------------------------------
+   A viewer frame holds a poster <img> (the honest state while the
+   model loads, and the state it stays in if WebGL is unavailable)
+   and a <canvas> that fills the frame once the first frame renders. */
+.frame--view,
+.frame--stage {
+  position: relative;
+  height: 100%;
+  overflow: clip;
+}
+.frame--view > .view__poster,
+.frame--stage > .view__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2; /* the still sits over the canvas until the model proves it drew */
+}
+.frame--view > .view__canvas,
+.frame--stage > .view__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  z-index: 1;
+}
+
+/* Tile media that carries a viewer or a video */
+.tile__media {
+  position: relative;
+}
+.tile__media > .view__poster,
+.tile__media > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tile__media--square {
+  aspect-ratio: 1;
+}
+.tile__media--wide {
+  aspect-ratio: 16 / 9;
+}
+
+/* --- fill sections: the stage fills the screen below its head ---- */
+#carving .fill,
+#making .fill,
+#film .fill {
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- the relief split: the stage fills the row -------------------- */
+#relief .wrap {
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr);
+}
+#relief .frame--stage {
+  height: 100%;
+}
+
+/* --- the final split: the print takes the artwork's own ratio ----- */
+#final .wrap {
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr);
+}
+#final .photo-frame {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 747 / 1008;
+  margin-inline: auto;
+  max-width: 100%;
+}
+#final .photo-frame > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 1023px) {
+  #final .photo-frame {
+    height: auto;
+    width: 100%;
+  }
+}
+
+/* --- the cabinet + cast splits: the frame fills the row ----------- */
+#cabinet .wrap,
+#cast .wrap {
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr);
+}
+#cabinet .frame--view,
+#cast .frame--view {
+  height: 100%;
+}
+@media (max-width: 1023px) {
+  #cabinet .frame--view,
+  #cast .frame--view,
+  #relief .frame--stage {
+    height: min(72vw, 480px);
+  }
+}
+
+/* --- the making: the workshop frame fills the screen -------------- */
+.making__video {
+  height: 100%;
+  border-radius: var(--r-lg);
+  overflow: clip;
+  background: var(--surface);
+}
+.making__video > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- the story stage: the still stands fitted, never blown up ----- */
+#story .mo-ph__stage > .mo-ph__pic {
+  display: grid;
+  place-items: end center;
+}
+#story .mo-ph__stage > .mo-ph__pic > img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* --- the film: two reels side by side, letterboxed not cropped ---- */
+.film-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: var(--card-gap, 24px);
+  grid-auto-rows: minmax(0, 1fr);
+}
+@media (min-width: 1024px) {
+  .film-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.film-grid .tile {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.film-grid .tile__media {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.film-grid .tile__media > video {
+  object-fit: contain;
+}
+
+/* --- the cast: one exhibit viewer, a rows list of names ----------- */
+/* (the split row rules live with the cabinet's, above — one source) */
+.cast-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-1) var(--s-5);
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.cast-row:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.cast-row .rows__name {
+  font-weight: 500;
+  transition: color var(--m-in) var(--m-ease);
+}
+.cast-row:hover .rows__name {
+  color: var(--accent);
+}
+.cast-row[aria-pressed="true"] .rows__name {
+  color: var(--accent);
+}
+.cast-row .rows__value {
+  color: var(--muted);
+}
+
+/* --- the carving player ------------------------------------------ */
+.carve {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 24px;
+}
+.carve__stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.carve__stage img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.carve__controls {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.carve__scrub-wrap {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+.carve__label {
+  font-size: var(--t-label);
+  color: var(--muted);
+}
+.carve__play {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in oklab, var(--ink) 32%, var(--bg));
+  background: var(--surface);
+  color: var(--ink);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color var(--m-in) var(--m-ease), border-color var(--m-in) var(--m-ease);
+}
+.carve__play:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+.carve__play svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.carve__play .ic-pause {
+  display: none;
+}
+.carve__play[aria-pressed="true"] .ic-play {
+  display: none;
+}
+.carve__play[aria-pressed="true"] .ic-pause {
+  display: block;
+}
+.carve__scrub {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+.carve__scrub::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--ink) 26%, var(--bg));
+}
+.carve__scrub::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 0;
+}
+.carve__scrub::-moz-range-track {
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--ink) 26%, var(--bg));
+}
+.carve__scrub::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 0;
+}
+.carve__scrub:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 4px;
+}
+.carve__count {
+  font-size: var(--t-label);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --- language switcher (nav panel + footer) ----------------------- */
+.lang-btn {
+  font: inherit;
+  font-size: var(--t-small);
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: color var(--m-in) var(--m-ease);
+}
+.lang-btn:hover {
+  color: var(--ink);
+}
+.lang-btn[aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.lang-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* --- reduced motion: no turntables ------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .frame--view > .view__canvas {
+    /* the canvas still shows the loaded model; JS stops auto-rotate */
+  }
+}
