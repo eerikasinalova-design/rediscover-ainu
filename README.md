@@ -8,9 +8,11 @@
 
 ![Hackathon](https://img.shields.io/badge/event-hackathon-6f42c1?style=for-the-badge&logo=hackathon&logoColor=white)
 ![Made with AI](https://img.shields.io/badge/made_with-AI%20pipeline-ff6d00?style=for-the-badge&logo=blender&logoColor=white)
-![License](https://img.shields.io/badge/license-TODO-8D9100?style=for-the-badge)
+![License](https://img.shields.io/badge/license-MIT-8D9100?style=for-the-badge)
 
-`Blender` · `Hyper3D Rodin` · `ElevenLabs` · `Three.js` · `Python` · `ffmpeg`
+`Blender` · `Hyper3D Rodin` · `ElevenLabs` · `PixVerse` · `Three.js` · `Python` · `ffmpeg`
+
+**Powered by:** `Nous Hermes Agent` · `CarbonForge inference` · `PixVerse image generation`
 
 </div>
 
@@ -43,9 +45,9 @@ What we *can* verify today: the kappa legend of **Jozankei Onsen** — the hot-s
 flowchart LR
     A["📜 1. Legend<br/>Research"] --> B["🧊 2. AI 3D<br/>Gen (Rodin)"]
     B --> C["🪓 3. Carve<br/>Sim (Blender)"]
-    C --> D["💨 4. Volumetric<br/>Render"]
+    C --> D["💨 4. Render<br/>+ Debris Comp"]
     D --> E["🎙️ 5. VO + SFX<br/>(ElevenLabs)"]
-    E --> F["🎬 6. Animatic<br/>Assembly (ffmpeg)"]
+    E --> F["🎬 6. Mux & Delivery<br/>(ffmpeg mux only)"]
     F --> G["🍽️ Table<br/>Pepper's Ghost"]
 ```
 
@@ -53,16 +55,18 @@ flowchart LR
 |---|-------|------|--------------|
 | 1 | **Legend research** | docs / web | Pick a real Ainu legend tied to a real Hokkaido location; write JP/EN scripts from cited sources. |
 | 2 | **AI 3D generation** | ![Rodin](https://img.shields.io/badge/Hyper3D-Rodin-E856EB?logo=hyper3d) | Generate the kappa base mesh + PBR textures (`base_basic_pbr.glb`) from prompts. |
-| 3 | **Carve simulation** | ![Blender](https://img.shields.io/badge/Blender-4.x-F5792A?logo=blender&logoColor=white) | Build the kappa/bear scene, drive a progressive carve through 5 stages with signed distance fields (`carve_fields.npz`). |
-| 4 | **Volumetric render** | ![Blender](https://img.shields.io/badge/Blender-Cycles-F5792A?logo=blender&logoColor=white) | Render the carving with wood-chip smoke and debris contact frames (480-frame carve sequence). |
+| 3 | **Carve simulation** | ![Blender](https://img.shields.io/badge/Blender-4.x-F5792A?logo=blender&logoColor=white) | Signed-distance carve driven by an invisible chisel path: contour level-sets, baseline opening, then tool-timed deepening passes (`carve_fields.npz`). |
+| 4 | **Render & debris** | ![Blender](https://img.shields.io/badge/Blender-Cycles-F5792A?logo=blender&logoColor=white) | Cycles render of the relief; splinters & curls are composited at the exact tool-tip positions per frame. |
 | 5 | **Voiceover & SFX** | ![ElevenLabs](https://img.shields.io/badge/ElevenLabs-VO-black?logo=elevenlabs) | Bilingual narration (JP/EN) + chisel / splash / shimmer SFX mixed per a timeline JSON. |
-| 6 | **Animatic assembly** | ![ffmpeg](https://img.shields.io/badge/ffmpeg-compose-007808?logo=ffmpeg) | Composite frames + audio into the JP/EN animatics shipped in `assets/videos/`. |
+| 6 | **Mux & delivery** | ![ffmpeg](https://img.shields.io/badge/ffmpeg-mux_only-007808?logo=ffmpeg) | ffmpeg only muxes audio onto rendered frames — all 3D, simulation and rendering happen in Rodin + Blender. |
 
 ## 🏗️ PROOF — built in 1 day at the Sapporo installation
 
 We didn't stop at slides: a working kappa-carving installation was built **in a single day** for a Sapporo venue, based on the Jozankei kappa legend. Real artifacts from that build (now mirrored into this repo):
 
 - **AI-generated hero model** — Rodin-generated kappa, front render: [`assets/images/rodin_front.png`](assets/images/rodin_front.png)
+- **AI-generated display cabinet** — the Pepper's-ghost cabinet as a wooden, panel-clad 3D asset (PixVerse reference → Rodin n-gons reconstruction): [`assets/models/cabinet_wood.glb`](assets/models/cabinet_wood.glb), reference shot [`assets/images/cabinet_reference_v2.jpg`](assets/images/cabinet_reference_v2.jpg)
+- **Restaurant scene reference** — the table-moment frame (four guests, waitress, carved wooden box) generated with PixVerse: [`assets/images/restaurant_reference.jpg`](assets/images/restaurant_reference.jpg)
 - **5-stage progressive carve** — the kappa emerging from raw wood, frame by frame:
 
 | Stage 1 | Stage 2 | Stage 3 |
@@ -133,7 +137,8 @@ flowchart TD
 
 ## 📄 LICENSE
 
-License: **TODO** — pick before public release (recommend MIT for code; note that Ainu cultural material deserves respectful, community-aligned handling, and voiceover assets are licensed for demo use only).
+Code: **MIT** — see [`LICENSE`](LICENSE).
+Note: Ainu cultural material deserves respectful, community-aligned handling; voiceover assets are licensed for demo use only.
 
 ---
 
