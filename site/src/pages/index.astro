@@ -1,0 +1,159 @@
+---
+import '../styles/global.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rediscover Ainu — The Kappa Relief</title>
+    <meta name="description" content="Rediscover Ainu — a hackathon project bringing a hand-carved kappa relief to life in 3D." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <span class="brand">Rediscover <em>Ainu</em></span>
+        <nav class="lang-switch" id="lang-switch" aria-label="Language">
+          <button data-lang="en" class="active">EN</button>
+          <button data-lang="ja">JA</button>
+          <button data-lang="sk">SK</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- ============ HERO ============ -->
+      <section class="hero" id="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="kicker" data-i18n="hero.kicker"></p>
+            <h1 data-i18n="hero.title"></h1>
+            <p class="lede" data-i18n="hero.lede"></p>
+            <div class="hero-cta">
+              <a class="btn" href="#viewer" data-i18n="hero.cta_viewer"></a>
+              <a class="btn ghost" href="#carving" data-i18n="hero.cta_carving"></a>
+            </div>
+          </div>
+          <figure class="hero-art">
+            <img src="/images/rodin_front.png" alt="Front view of the finished kappa wood carving" />
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============ 3D VIEWER ============ -->
+      <section class="section" id="viewer">
+        <div class="wrap">
+          <h2 data-i18n="viewer.title"></h2>
+          <p class="section-sub" data-i18n="viewer.sub"></p>
+          <div class="viewer-shell">
+            <div id="viewer-canvas" class="viewer-canvas" aria-label="Interactive 3D viewer of the kappa relief">
+              <div class="viewer-loading" id="viewer-loading">Loading model…</div>
+            </div>
+            <p class="viewer-hint" data-i18n="viewer.hint"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CARVING SEQUENCE ============ -->
+      <section class="section alt" id="carving">
+        <div class="wrap">
+          <h2 data-i18n="carving.title"></h2>
+          <p class="section-sub" data-i18n="carving.sub"></p>
+          <div class="carve-player">
+            <div id="carve-stage" class="carve-stage"></div>
+            <div class="carve-controls">
+              <button id="carve-play" class="btn" aria-pressed="false">▶</button>
+              <input
+                type="range"
+                id="carve-scrubber"
+                min="0"
+                max="119"
+                step="1"
+                value="0"
+                aria-label="Carving progress"
+              />
+              <span class="carve-counter"><span id="carve-frame-num">0</span>/119</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ GALLERY ============ -->
+      <section class="section" id="gallery">
+        <div class="wrap">
+          <h2 data-i18n="gallery.title"></h2>
+          <p class="section-sub" data-i18n="gallery.sub"></p>
+          <div class="gallery-grid">
+            <figure>
+              <img src="/images/stage_c0001.png" alt="Stage 1 — flat board" loading="lazy" />
+              <figcaption data-i18n="gallery.stage1"></figcaption>
+            </figure>
+            <figure>
+              <img src="/images/stage_c0120.png" alt="Stage 2 — rough shaping" loading="lazy" />
+              <figcaption data-i18n="gallery.stage2"></figcaption>
+            </figure>
+            <figure>
+              <img src="/images/stage_c0240.png" alt="Stage 3 — relief emerging" loading="lazy" />
+              <figcaption data-i18n="gallery.stage3"></figcaption>
+            </figure>
+            <figure>
+              <img src="/images/stage_c0480.png" alt="Stage 4 — finished relief" loading="lazy" />
+              <figcaption data-i18n="gallery.stage4"></figcaption>
+            </figure>
+            <figure>
+              <img src="/images/stage_c0300.png" alt="Detail of the carving in progress" loading="lazy" />
+              <figcaption data-i18n="gallery.stage5"></figcaption>
+            </figure>
+            <figure>
+              <img src="/images/kappa_wood_debris_contact.png" alt="Wood debris contact sheet" loading="lazy" />
+              <figcaption data-i18n="gallery.stage6"></figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ MESSAGE (TODO: another agent fills copy) ============ -->
+      <section class="section alt" id="message">
+        <div class="wrap">
+          <!-- TODO(message-agent): project statement / narrative copy goes here -->
+          <h2 data-i18n="message.title"></h2>
+          <div class="placeholder-hook" data-hook="message-copy" data-i18n="message.placeholder"></div>
+        </div>
+      </section>
+
+      <!-- ============ QR (TODO: another agent fills) ============ -->
+      <section class="section" id="qr">
+        <div class="wrap">
+          <!-- TODO(qr-agent): QR code image + short instructions go here -->
+          <h2 data-i18n="qr.title"></h2>
+          <div class="placeholder-hook" data-hook="qr-block" data-i18n="qr.placeholder"></div>
+        </div>
+      </section>
+
+      <!-- ============ COLLECT (TODO: another agent fills) ============ -->
+      <section class="section alt" id="collect">
+        <div class="wrap">
+          <!-- TODO(collect-agent): collect/claim interaction goes here -->
+          <h2 data-i18n="collect.title"></h2>
+          <div class="placeholder-hook" data-hook="collect-widget" data-i18n="collect.placeholder"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Rediscover Ainu · hackathon build</p>
+      </div>
+    </footer>
+
+    <script src="../scripts/i18n.js"></script>
+    <script src="../scripts/viewer.js"></script>
+    <script src="../scripts/carve.js"></script>
+  </body>
+</html>
