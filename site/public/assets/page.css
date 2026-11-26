@@ -18,6 +18,9 @@
 
 /* --- chrome ----------------------------------------------------- */
 
+/* kickers live on near-black: the engine's ink-soft floor reads dim there */
+.sc-label { color: color-mix(in oklab, var(--sc-ink) 72%, var(--sc-canvas)); }
+
 .skip {
   position: absolute;
   left: -9999px;
@@ -40,7 +43,9 @@
   justify-content: space-between;
   gap: 1.5rem;
   padding: 0.85rem var(--sc-gutter);
-  background: color-mix(in oklab, var(--sc-canvas) 78%, transparent);
+  background: color-mix(in oklab, var(--sc-canvas) 82%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--sc-hairline);
 }
 .bar__mark {
@@ -158,6 +163,15 @@
 }
 .hero-lede { max-width: 33rem; }
 .hero-copy .sc-label { color: var(--sc-ink); } /* small caps over the photo: needs the full ink */
+/* the two trailing lines sit over the busy photo: ink-soft reads as a
+   stuck fade there, so give them a solid mid tone (still below the lede) */
+.hero-copy .sc-body { color: color-mix(in oklab, var(--sc-ink) 76%, var(--sc-canvas)); }
+
+/* short landscape viewports (presentation displays): cap the cabinet by
+   height so its base never crops at the viewport bottom */
+@media (min-width: 861px) and (max-height: 760px) {
+  .hero-viewer { width: min(30vw, 56svh); }
+}
 
 /* --- 2 · the question --------------------------------------------- */
 
@@ -205,7 +219,7 @@
 .gauge__track {
   position: relative;
   width: 2px;
-  background: var(--sc-hairline);
+  background: var(--sc-hairline-strong); /* the hairline default vanished on the dark ground */
 }
 .gauge__fill {
   position: absolute;
@@ -268,12 +282,24 @@
   border-bottom: 1px solid var(--sc-hairline);
 }
 .rows li { border-top: 1px solid var(--sc-hairline); }
+/* spec rows: label left, value right, real air between them — inline spans
+   ran together as "Height0.8 m" and pinched the hairlines. */
+.rows > li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.25rem;
+  padding: 0.6rem 0;
+}
+.rows--cast > li { padding: 0; } /* the cast buttons carry their own padding */
 .rows__name {
+  flex: none;
   font-family: var(--sc-font-display);
   font-size: var(--sc-t-base);
   color: var(--sc-ink);
 }
 .rows__value {
+  flex: 1 1 auto;
   font-size: var(--sc-t-sm);
   color: var(--sc-ink-soft);
   text-align: right;
@@ -353,12 +379,12 @@
 .close-films {
   margin-top: 1.8rem;
   display: grid;
-  grid-template-columns: auto auto auto;
+  grid-template-columns: repeat(2, auto);
   gap: 0.8rem var(--sc-4);
   justify-content: start;
   align-items: end;
 }
-.close-films .sc-label { margin: 0 0 0.4rem; }
+.close-films .sc-label { grid-column: 1 / -1; margin: 0 0 0.35rem; } /* the label heads the row instead of bottom-aligning into the captions */
 .close-film { margin: 0; width: clamp(8.5rem, 10.5vw, 10.5rem); }
 .close-film video {
   width: 100%;
@@ -366,6 +392,7 @@
   object-fit: cover;
   display: block;
   background: #000;
+  filter: brightness(0.94) contrast(1.06); /* the films are high-key cream; sit them into the dark ground */
   box-shadow: 0 1.8rem 3rem -1rem rgba(0, 0, 0, 0.55), 0 0 0 1px var(--sc-hairline-strong);
 }
 .close-film figcaption {
@@ -412,13 +439,16 @@
 @media (max-width: 860px) {
   .bar__cta { display: none; } /* one CTA lives at the close */
 
+  /* the cabinet clears the copy below it: size it by the space actually
+     left between the header and the copy block, not by vw alone */
   .hero-viewer {
     top: 10svh;
     right: auto;
     left: 50%;
     translate: -50% 0;
-    width: min(82vw, 22rem);
+    width: min(62vw, 16rem, calc((100svh - 33rem) / 1.25));
   }
+  .hero-copy { bottom: 3rem; } /* the viewer needs the room the 12vh lead offset was taking */
   .hero-h { font-size: var(--sc-t-2xl); }
 
   .carve-panel {
@@ -441,20 +471,33 @@
 
   .split { grid-template-columns: 1fr; }
   .table-fig { max-height: none; width: 100%; }
+  .cast-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+    padding: 0.7rem 0.1rem;
+  }
+  .rows--cast .rows__value { text-align: left; }
 
   .rail { height: auto; align-items: stretch; padding-block: 14svh 8svh; }
   .rail-lead { width: 78vw; }
   .screen { width: 78vw; }
 
   .close-viewer {
-    top: 8svh;
+    top: 10svh;
     right: auto;
     left: 50%;
     translate: -50% 0;
     width: min(52vw, 15rem);
   }
-  .close-film { width: 30vw; }
-  .close-copy { bottom: 4.5rem; }
+  .close-film { width: min(38vw, 10.5rem); }
+  .close-copy { bottom: 6rem; } /* keeps the CTA off the footer's hairline */
+  .close-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    padding-block: 0.9rem;
+  }
 }
 
 /* --- reduced motion: gentle, nothing rearranged ------------------------- */
