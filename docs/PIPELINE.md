@@ -14,6 +14,30 @@
 - Voiceover: ElevenLabs CLI v1.13.0 (`eleven_v3`), 2:47–2:54 bilingual, EN/JP (+SK script) with town-noise choreography
 - Stage: Pepper's ghost cabinet + corner projector, Sapporo/Jozankei context
 
+## Reference implementation (this repo)
+
+The pilot's actual generation scripts are committed under [`pipeline/`](../pipeline/README.md).
+Every stage is either **SCRIPTED** (a real command, deterministic from its inputs) or
+**MCP-SERVICE** (an AI service call, documented with tool name + exact parameters;
+pilot outputs shipped so downstream stages run without it). ffmpeg is used for
+mux/assembly only — all 3D, simulation and rendering is Blender headless.
+
+| Pipeline stage | Kind | Script | Verified |
+|---|---|---|---|
+| 3D assets (relief board, cabinet, characters) | MCP-SERVICE (Hyper3D Rodin) | `rodin_generate` / `rodin_generate_rigging` calls; GLBs committed | outputs committed |
+| Carve sim + frame render (4181 @ 24 fps) | SCRIPTED (Blender 5.3 headless) | `pipeline/carve/build_carve.py` build/smoke/render | ✅ build + smoke re-run; `carve_fields.npz` byte-identical to pilot |
+| Wood-chip debris overlay (seed 42) | SCRIPTED (PIL) | `pipeline/debris/overlay_debris.py` | ✅ 240-frame subset pixel-identical to pilot |
+| VO clips EN/JP + SFX | MCP-SERVICE (ElevenLabs) | `pipeline/vo/build_el.py` (+ tool/voice/params documented); key missing locally | pilot clips shipped |
+| VO + ambience mix → `timeline_el.json` | SCRIPTED (ffmpeg) | `pipeline/vo/mix_el.py` | ✅ re-mixed; timeline JSON + WAV byte-identical to pilot |
+| Carve finale MP4s (mux narration) | SCRIPTED (ffmpeg) | `pipeline/mux_carve_final.sh` | ✅ subset run; output duration matches shipped 174.2083 s |
+| Hologram element keying (holoG recipe) | SCRIPTED (PIL + ffmpeg) | `pipeline/holo/holo_keying.py` | ✅ full re-run; `posG.mp4` + `holoG_test.mp4` byte-identical to pilot |
+| Hologram frame sampling for the 3D scene | SCRIPTED (ffmpeg) | `pipeline/holo/sample_holo_seq.sh` | ✅ 392 frames @ 512×683 re-sampled |
+| Full 3D scene (optional all-Blender track) | SCRIPTED (Blender headless) | `pipeline/scene/build_full_scene.py` | ✅ still render incl. hologram plane |
+| Film assembly (title → toast → box → hologram → carve) | SCRIPTED (ffmpeg, drawtext build) | `pipeline/assemble.sh` | ✅ filtergraph smoke-tested on shortened inputs |
+| PixVerse shots (toast / box / plate) | MCP-SERVICE (PixVerse) | `mcp__pixverse__create_image` / `create_video` calls + prompts documented | outputs committed in `pipeline/assets_input/pixverse/` |
+
+Details, exact commands and environment variables: **[`pipeline/README.md`](../pipeline/README.md)**.
+
 ---
 
 ## Architecture

@@ -1,2 +1,4 @@
 .DS_Store
 site/.taste-skill/
+build/
+__pycache__/

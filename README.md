@@ -83,6 +83,10 @@ We didn't stop at slides: a working kappa-carving installation was built **in a 
   - 🇬🇧 [`assets/videos/animatic_en.mp4`](assets/videos/animatic_en.mp4)
 - Supporting builds in the source project: Blender carve scene (`carve_scene.blend`), stage OBJ exports (`kappa_stage1–3.obj`), environment build (`installation_env.blend`), and a full VO production kit (13 JP + 13 EN narration clips, mixed timelines, SFX bank).
 
+## 🔁 Reproducible pipeline
+
+Everything that produced the films above now lives in the repo. [`pipeline/`](pipeline/README.md) contains the actual carve simulation, debris compositor, VO mix, hologram keying and film-assembly scripts (env-var parameterized, deterministic — the carve field file re-generates byte-identical to the pilot), plus the shipped pilot inputs under `pipeline/assets_input/` and an honest per-stage table of what is SCRIPTED vs what needs an external AI service (Hyper3D Rodin / PixVerse / ElevenLabs — with tool names, parameters and pilot prompts documented so calls are replayable). Start at **[`pipeline/README.md`](pipeline/README.md)**.
+
 ## 🎬 DEMO
 
 **Three.js viewer** — the interactive kappa + carve animation will ship from [`site/`](site/) (WebGL viewer playing the 5-stage carve sequence directly in the browser).
