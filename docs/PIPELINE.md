@@ -32,7 +32,7 @@ mux/assembly only — all 3D, simulation and rendering is Blender headless.
 | Carve finale MP4s (mux narration) | SCRIPTED (ffmpeg) | `pipeline/mux_carve_final.sh` | ✅ subset run; output duration matches shipped 174.2083 s |
 | Hologram element keying (holoG recipe) | SCRIPTED (PIL + ffmpeg) | `pipeline/holo/holo_keying.py` | ✅ full re-run; `posG.mp4` + `holoG_test.mp4` byte-identical to pilot |
 | Hologram frame sampling for the 3D scene | SCRIPTED (ffmpeg) | `pipeline/holo/sample_holo_seq.sh` | ✅ 392 frames @ 512×683 re-sampled |
-| Full 3D scene (optional all-Blender track) | SCRIPTED (Blender headless) | `pipeline/scene/build_full_scene.py` | ✅ still render incl. hologram plane |
+| Full 3D scene (optional all-Blender track) | SCRIPTED (Blender headless) | `pipeline/scene/build_full_scene.py` | ✅ full 864-frame render re-run; produced the final cut's scene footage (ornaments + projector + hologram) |
 | Film assembly (title → toast → box → hologram → carve) | SCRIPTED (ffmpeg, drawtext build) | `pipeline/assemble.sh` | ✅ filtergraph smoke-tested on shortened inputs |
 | PixVerse shots (toast / box / plate) | MCP-SERVICE (PixVerse) | `mcp__pixverse__create_image` / `create_video` calls + prompts documented | outputs committed in `pipeline/assets_input/pixverse/` |
 
