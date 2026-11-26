@@ -20,7 +20,7 @@ Env overrides:
 
 Pure Python (PIL + numpy) — no Blender, no ffmpeg.
 """
-import json, math, os, random
+import json, math, os, random, sys
 import numpy as np
 from PIL import Image
 
@@ -46,6 +46,15 @@ END_DEBRIS = float(_env("END_DEBRIS", "163.0"))  # no debris after this (final h
 APPROVED = (2, 4, 5, 6, 7, 8, 9, 10, 11, 17, 19)   # the 11 approved debris assets
 ASSETS = [os.path.join(DEBRIS_DIR, f"kappa_wood_debris_{n:02d}.png") for n in APPROVED]
 
+missing = [p for p in ASSETS if not os.path.isfile(p)]
+if missing:
+    for p in missing:
+        print(f"MISSING {p} — set DEBRIS_DIR (pilot sprites ship in pipeline/assets_input/wood_debris/)")
+    sys.exit(1)
+if not os.path.isfile(TIPS):
+    print(f"MISSING {TIPS} — set TIPS_JSON (written by carve/build_carve.py -- render)")
+    sys.exit(1)
+
 os.makedirs(DST, exist_ok=True)
 rng = random.Random(SEED)
 WOOD_TARGET = np.array([238.0, 224.0, 198.0])   # pale carving wood tone
@@ -67,6 +76,11 @@ for p in ASSETS:
     sprites.append(Image.fromarray(out, "RGBA"))
 
 tips_data = json.load(open(TIPS))
+_f0 = tips_data[0]["f"]
+if not os.path.isfile(os.path.join(SRC, f"c{_f0:04d}.png")):
+    print(f"MISSING {SRC}/c{_f0:04d}.png — set SRC_FRAMES to the carve render dir "
+          "(default $OUT_DIR/carve_frames/vo)")
+    sys.exit(1)
 
 class Particle:
     __slots__ = ("img", "x", "y", "vx", "vy", "rot", "spin", "size", "life", "age", "alpha")

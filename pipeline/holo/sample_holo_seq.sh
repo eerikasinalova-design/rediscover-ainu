@@ -34,6 +34,10 @@ W="${W:-512}"
 H="${H:-683}"
 FF="${FF_BIN:-ffmpeg}"
 
+[ -d "$SRC_FRAMES" ] || { echo "MISSING $SRC_FRAMES — set SRC_FRAMES to the debris-composited carve frames (run the carve render + debris/overlay_debris.py first)" >&2; exit 1; }
+[ -f "$SRC_FRAMES/c$(printf '%04d' "$START_FRAME").png" ] || { echo "MISSING $SRC_FRAMES/c$(printf '%04d' "$START_FRAME").png — START_FRAME ($START_FRAME) is beyond the rendered frames; set START_FRAME/SRC_FRAMES" >&2; exit 1; }
+command -v "$FF" >/dev/null 2>&1 || { echo "ERROR: ffmpeg '$FF' not found — set FF_BIN to an ffmpeg binary" >&2; exit 3; }
+
 mkdir -p "$HOLO_SEQ_DIR"
 # clear only this script's own output pattern (h*.png) so stale files from a
 # previous run can't be mistaken for fresh output

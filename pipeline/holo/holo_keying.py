@@ -101,6 +101,10 @@ def make_spill():
 
 
 def build_element_frames():
+    if not os.path.isdir(SRC) or not any(f.endswith(".png") for f in os.listdir(SRC)):
+        print(f"MISSING {SRC}/c*.png — set SRC_FRAMES to the clean carve render "
+              "(carve/build_carve.py -- render, default $OUT_DIR/carve_frames/vo)")
+        raise SystemExit(1)
     os.makedirs(ELEMENT_DIR, exist_ok=True)
     frames = sorted(f for f in os.listdir(SRC) if f.endswith(".png"))
     sel = frames[START:END:EVERY]
@@ -155,6 +159,9 @@ def encode_pos():
 def encode_comp():
     if not os.path.exists(SPILL):
         make_spill()
+    if not os.path.isfile(PLATE):
+        print(f"MISSING {PLATE} — set PLATE (pilot plate ships in pipeline/assets_input/pixverse/)")
+        raise SystemExit(1)
     _run([FF, "-y", "-loglevel", "error", "-i", PLATE,
           "-loop", "1", "-i", SPILL, "-i", POS_MP4, "-filter_complex",
           "[0:v]scale=1920:1080,setsar=1,fps=24,loop=loop=-1:size=1,format=gbrp[base];"
@@ -168,7 +175,10 @@ def encode_comp():
 
 def _run(cmd):
     import subprocess
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True)
+    except FileNotFoundError:
+        raise SystemExit(f"MISSING {cmd[0]} — set FF_BIN to an ffmpeg binary")
     if r.returncode != 0:
         raise SystemExit("FFMPEG FAIL:\n" + r.stderr[-1500:])
 

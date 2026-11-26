@@ -12,6 +12,7 @@
 # Env overrides:
 #   OUT_DIR    pipeline output root (default: <repo>/build)
 #   FF_BIN     ffmpeg binary        (default: ffmpeg on PATH)
+#   PY_BIN     python for the debris compositor (default: python3)
 #   POLL_S     poll interval        (default: 60)
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -19,7 +20,13 @@ PIPELINE_DIR="${PIPELINE_DIR:-$HERE}"
 REPO_DIR="${REPO_DIR:-$(dirname "$PIPELINE_DIR")}"
 OUT_DIR="${OUT_DIR:-$REPO_DIR/build}"
 FF="${FF_BIN:-ffmpeg}"
+PY="${PY_BIN:-python3}"
 POLL_S="${POLL_S:-60}"
+
+# fail BEFORE polling if the tools are missing (otherwise the watcher would sit
+# through the whole render only to die at the encode step)
+command -v "$FF" >/dev/null 2>&1 || { echo "ERROR: ffmpeg '$FF' not found — set FF_BIN to an ffmpeg binary" >&2; exit 3; }
+command -v "$PY" >/dev/null 2>&1 || { echo "ERROR: python '$PY' not found — set PY_BIN (needs numpy + Pillow)" >&2; exit 3; }
 
 BASE="$OUT_DIR/carve_frames"
 VO="$BASE/vo"
@@ -39,7 +46,7 @@ done
 
 sleep 5
 echo "$(date '+%H:%M:%S') running overlay_debris.py" >> "$LOG"
-python3 "$PIPELINE_DIR/debris/overlay_debris.py" >> "$LOG" 2>&1
+"$PY" "$PIPELINE_DIR/debris/overlay_debris.py" >> "$LOG" 2>&1
 OVRC=$?
 echo "$(date '+%H:%M:%S') overlay exit=$OVRC frames=$(ls "$VD"/c*.png 2>/dev/null | wc -l | tr -d ' ')" >> "$LOG"
 

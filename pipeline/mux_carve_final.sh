@@ -22,6 +22,8 @@ CRF="${CRF:-18}"
 VD="$OUT_DIR/carve_frames/vo_debris"
 DUR="174.208333"
 
+command -v "$FF" >/dev/null 2>&1 || { echo "ERROR: ffmpeg '$FF' not found — set FF_BIN to a ffmpeg binary" >&2; exit 3; }
+
 for f in "$VD/c0001.png" "$OUT_DIR/vo_el_EN.wav" "$OUT_DIR/vo_el_JP.wav"; do
   [ -f "$f" ] || { echo "missing input: $f (run carve render + vo/mix_el.py first)" >&2; exit 1; }
 done

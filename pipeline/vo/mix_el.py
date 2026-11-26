@@ -22,7 +22,7 @@ Env overrides:
   FF_BIN      ffmpeg binary         (default: `ffmpeg` on PATH)
   FFPROBE_BIN ffprobe binary        (default: `ffprobe` on PATH)
 """
-import subprocess, os, sys, json
+import subprocess, os, sys, json, shutil
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_el import EN, JP  # (role, gap, text, tag) lists
@@ -40,6 +40,22 @@ OUT = _env("OUT_DIR", os.path.join(REPO_DIR, "build"))
 FF = _env("FF_BIN", "ffmpeg")
 FFPROBE = _env("FFPROBE_BIN", "ffprobe")
 os.makedirs(OUT, exist_ok=True)
+
+# fail fast with the env var to set, instead of a traceback deep in the mix
+for tool, envname in ((FF, "FF_BIN"), (FFPROBE, "FFPROBE_BIN")):
+    if not shutil.which(tool):
+        print(f"MISSING {tool} — set {envname} to the binary path")
+        sys.exit(1)
+missing = [f"{CLIPS}/{lang}_{i:02d}_{role}.mp3"
+           for lang, segs in (("EN", EN), ("JP", JP))
+           for i, (role, gap, text, tag) in enumerate(segs)
+           if not os.path.isfile(f"{CLIPS}/{lang}_{i:02d}_{role}.mp3")]
+missing += [f"{SFXD}/{name}.mp3" for name in ("brook", "splash", "vanish", "shimmer", "chisel", "town")
+            if not os.path.isfile(f"{SFXD}/{name}.mp3")]
+if missing:
+    for p in missing:
+        print(f"MISSING {p} — set CLIPS_DIR / SFX_DIR (pilot clips ship in pipeline/assets_input/)")
+    sys.exit(1)
 
 def dur(path):
     r = subprocess.run([FFPROBE, "-v", "error", "-show_entries", "format=duration",

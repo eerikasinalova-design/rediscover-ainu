@@ -27,7 +27,12 @@ import bpy, sys, math, json, random, os
 import numpy as np
 from mathutils import Vector
 
-argv = sys.argv[sys.argv.index("--")+1:]
+argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
+if not argv or argv[0] not in ("build", "smoke", "render"):
+    print("usage: blender -b -P carve/build_carve.py -- build")
+    print("       blender -b -P carve/build_carve.py -- smoke 1,1200,3900")
+    print("       blender -b -P carve/build_carve.py -- render 1 4181 vo")
+    sys.exit(2)
 MODE = argv[0]  # build | smoke | render
 
 def _env(name, default):
@@ -42,8 +47,14 @@ GLB = _env("RODIN_GLB", os.path.join(PIPELINE_DIR, "assets_input", "rodin", "bas
 RENDER_ROOT = os.path.join(OUT_DIR, "carve")
 BLEND_OUT = os.path.join(RENDER_ROOT, "carve_scene.blend")
 NPZ = os.path.join(RENDER_ROOT, "carve_fields.npz")
-FRAMES_DIR = os.path.join(RENDER_ROOT, "carve_frames")
+# Frames land in $OUT_DIR/carve_frames/<tag> — the location every downstream stage
+# (debris/overlay_debris.py, holo/*, finish_render.sh, mux_carve_final.sh) expects.
+FRAMES_DIR = os.path.join(OUT_DIR, "carve_frames")
 os.makedirs(RENDER_ROOT, exist_ok=True)
+
+if not os.path.isfile(GLB):
+    print(f"MISSING {GLB} — set RODIN_GLB (default: {os.path.join(PIPELINE_DIR, 'assets_input', 'rodin', 'base_basic_pbr.glb')})")
+    sys.exit(1)
 
 FPS = 24
 TOTAL = 174.24                     # EN voiceover length (vo_el_EN.wav)

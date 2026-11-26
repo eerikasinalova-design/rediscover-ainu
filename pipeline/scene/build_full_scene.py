@@ -1,3 +1,22 @@
+"""Full 3D restaurant scene: five rigged characters + cabinet + hologram plane (Blender headless).
+
+Modes (argv after '--'):  OUT.png [still|probe|range|axprobe] [F0] [F1] [W] [H] [SAMPLES]
+  still    render one frame (F0) to OUT.png
+  probe    render 8 arm-pose probes next to OUT.png (bone-axis QA)
+  range    render frames F0..F1 to $RANGE_DIR (default $OUT_DIR/scene_frames)
+  axprobe  print arm bone axis deltas, no render
+
+Env overrides (all optional; defaults resolve inside the repo):
+  MODELS_DIR    character + cabinet GLBs   (default: <repo>/assets/models)
+  HOLO_SEQ_DIR  sampled hologram frames    (default: /tmp/holo_seq; from holo/sample_holo_seq.sh)
+  ORNAMENT      carved-ornament PNG        (default: <pipeline>/assets_input/ornament_pattern1.png)
+  OUT_DIR       output root                (default: <repo>/build)
+  RANGE_DIR     range-mode output dir      (default: $OUT_DIR/scene_frames)
+  PIPELINE_DIR / REPO_DIR                  (auto-derived from this file's location)
+
+Missing files print a `MISSING <path> — set <ENV>` line; missing models abort, the
+hologram plane and the ornament degrade gracefully (render continues without them).
+"""
 import bpy, sys, math, os
 from mathutils import Vector
 
@@ -11,15 +30,34 @@ W = int(argv[4]) if len(argv) > 4 else 960
 H = int(argv[5]) if len(argv) > 5 else 540
 SAMPLES = int(argv[6]) if len(argv) > 6 else 32
 
-ROOT = "/Users/macbookair13/Documents/rediscover-ainu/assets/models"
-CARVE = "/Users/macbookair13/Documents/sapporo-installation/render/carve_frames"
+def _env(name, default):
+    v = os.environ.get(name)
+    return v if v else default
+
+# Resolve layout from this script's location (works from any cwd under `blender -b -P`).
+HERE = os.path.dirname(os.path.abspath(__file__))
+PIPELINE_DIR = _env("PIPELINE_DIR", os.path.dirname(HERE))
+REPO_DIR = _env("REPO_DIR", os.path.dirname(PIPELINE_DIR))
+OUT_DIR = _env("OUT_DIR", os.path.join(REPO_DIR, "build"))
+MODELS_DIR = _env("MODELS_DIR", os.path.join(REPO_DIR, "assets", "models"))
+HOLO_SEQ_DIR = _env("HOLO_SEQ_DIR", "/tmp/holo_seq")   # output of holo/sample_holo_seq.sh
+
 CHARS = {
-    "man_left":   f"{ROOT}/character_guest_man_left.glb",
-    "woman_left": f"{ROOT}/character_guest_woman_left.glb",
-    "woman_right": f"{ROOT}/character_guest_woman_right.glb",
-    "man_right":  f"{ROOT}/character_guest_man_right.glb",
-    "waitress":   f"{ROOT}/character_waitress.glb",
+    "man_left":    os.path.join(MODELS_DIR, "character_guest_man_left.glb"),
+    "woman_left":  os.path.join(MODELS_DIR, "character_guest_woman_left.glb"),
+    "woman_right": os.path.join(MODELS_DIR, "character_guest_woman_right.glb"),
+    "man_right":   os.path.join(MODELS_DIR, "character_guest_man_right.glb"),
+    "waitress":    os.path.join(MODELS_DIR, "character_waitress.glb"),
 }
+CAB_GLB = os.path.join(MODELS_DIR, "cabinet_wood.glb")
+
+_missing = [p for p in list(CHARS.values()) + [CAB_GLB] if not os.path.isfile(p)]
+if _missing:
+    for p in _missing:
+        print(f"MISSING {p} — set MODELS_DIR (default: {os.path.join(REPO_DIR, 'assets', 'models')})")
+    sys.exit(1)
+print("ENV MODELS_DIR =", MODELS_DIR)
+print("ENV HOLO_SEQ_DIR =", HOLO_SEQ_DIR, " OUT_DIR =", OUT_DIR)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -121,7 +159,7 @@ for name, path in CHARS.items():
 # guests stand; waitress stands (stools omitted for standing-bar vibe)
 
 # ======== cabinet (Rodin GLB) — the box the waitress carries ========
-cab_obs = import_glb(f"{ROOT}/cabinet_wood.glb")
+cab_obs = import_glb(CAB_GLB)
 cab_meshes = [o for o in cab_obs if o.type == 'MESH']
 CAB_ROOT = bpy.data.objects.new("cabinet_root", None)
 CAB_ROOT.rotation_mode = 'XYZ'
@@ -142,13 +180,15 @@ CAB_ROOT.keyframe_insert(data_path="location", frame=176)
 print("CAB", tuple(round(v, 3) for v in cab_meshes[0].dimensions) if cab_meshes else None)
 
 # ======== hologram plane (carve frames as emissive seq) ========
-HOLO_SEQ_DIR = "/tmp/holo_seq"
 HOLO_START = 336
 HOLO_END = 864
 n_seq = len([f for f in os.listdir(HOLO_SEQ_DIR) if f.endswith(".png")]) if os.path.isdir(HOLO_SEQ_DIR) else 0
+if not n_seq:
+    print(f"MISSING {HOLO_SEQ_DIR}/h001.png — set HOLO_SEQ_DIR (run holo/sample_holo_seq.sh first); "
+          "continuing WITHOUT the hologram plane")
 holo_img = None
 if n_seq:
-    holo_img = bpy.data.images.load(f"{HOLO_SEQ_DIR}/h001.png")
+    holo_img = bpy.data.images.load(os.path.join(HOLO_SEQ_DIR, "h001.png"))
     holo_img.source = 'SEQUENCE'
 hm = bpy.data.materials.new("holo")
 hm.use_nodes = True
@@ -190,8 +230,7 @@ hm.blend_method = 'BLEND' if hasattr(hm, "blend_method") else hm.blend_method
 
 
 # ======== ornament (carved per "vzor 1" reference) + front projector ========
-import os
-ORN = os.environ.get("ORNAMENT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets_input", "ornament_pattern1.png"))
+ORN = _env("ORNAMENT", os.path.join(PIPELINE_DIR, "assets_input", "ornament_pattern1.png"))
 if os.path.exists(ORN):
     orn_img = bpy.data.images.load(ORN, check_existing=True)
     for ob in cab_meshes:
@@ -239,6 +278,8 @@ if os.path.exists(ORN):
                 mnt.links.new(old_norm, bmp.inputs["Normal"])
             mnt.links.new(bmp.outputs["Normal"], pr.inputs["Normal"])
             print("ORNAMENT applied to", ob.name, mmat.name)
+else:
+    print(f"MISSING {ORN} — set ORNAMENT; continuing WITHOUT the carved ornament")
 
 # projector unit at the front-bottom of the cabinet (travels with CAB_ROOT)
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0))
@@ -504,6 +545,7 @@ if MODE == "probe":
     cam.rotation_euler = mathutils.Vector(dirv).to_track_quat('-Z', 'Y').to_euler()
     cam_data = d
     ml = CHAR_OBJS["man_left"]; wr = CHAR_OBJS["woman_right"]
+    probe_dir = os.path.dirname(OUT) or "."
     tests = [(ml, "CC_Base_R_Upperarm", (90, 0, 0)), (ml, "CC_Base_R_Upperarm", (-90, 0, 0)),
              (ml, "CC_Base_R_Upperarm", (0, 0, 90)), (ml, "CC_Base_R_Upperarm", (0, 0, -90)),
              (ml, "CC_Base_R_Upperarm", (118, 0, -28)), (wr, "CC_Base_L_Upperarm", (90, 0, 0)),
@@ -512,7 +554,7 @@ if MODE == "probe":
         pb = o.pose.bones.get(bn)
         scene.frame_set(10)   # before any arm keys, so the fcurve can't override the probe pose
         pb.rotation_euler = tuple(math.radians(a) for a in rot)
-        scene.render.filepath = f"/tmp/pose_{i}.png"
+        scene.render.filepath = os.path.join(probe_dir, f"pose_{i}.png")
         bpy.ops.render.render(write_still=True)
         pb.rotation_euler = (0, 0, 0)
         print("PROBE", i, bn, rot)
@@ -532,13 +574,16 @@ scene.view_settings.look = 'Medium Contrast'
 scene.view_settings.exposure = 0.7
 
 if MODE == "range":
+    RANGE_DIR = _env("RANGE_DIR", os.path.join(OUT_DIR, "scene_frames"))
+    os.makedirs(RANGE_DIR, exist_ok=True)
     scene.render.image_settings.file_format = 'PNG'
-    scene.render.filepath = "/tmp/scene_frames/f_"
+    scene.render.filepath = os.path.join(RANGE_DIR, "f_")
     for f in range(F0, F1 + 1):
         scene.frame_set(f)
-        scene.render.filepath = f"/tmp/scene_frames/f_{f:04d}.png"
+        scene.render.filepath = os.path.join(RANGE_DIR, f"f_{f:04d}.png")
         bpy.ops.render.render(write_still=True)
         print("RENDERED", f)
+    print("RANGE_DIR", RANGE_DIR)
 else:
     scene.frame_set(F0)
     scene.render.filepath = OUT
