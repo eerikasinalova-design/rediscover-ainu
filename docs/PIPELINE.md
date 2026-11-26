@@ -10,7 +10,8 @@
 - 3D model: wood-relief kappa via Hyper3D Rodin —
   workspace `https://hyper3d.ai/workspace/rodin/3b9a2586-975d-4b0e-89b1-ee2e74d5870b`, GLB 25–34 MB
 - Carve system: Blender 5.3 headless, `build_carve.py`; debris compositor
-  `sapporo-installation/assets/wood_debris/overlay_debris.py`
+  (developed in the author's local pilot repo `sapporo-installation` — not part of
+  this repo; the parameterized copy is [`pipeline/debris/overlay_debris.py`](../pipeline/debris/overlay_debris.py))
 - Voiceover: ElevenLabs CLI v1.13.0 (`eleven_v3`), 2:47–2:54 bilingual, EN/JP (+SK script) with town-noise choreography
 - Stage: Pepper's ghost cabinet + corner projector, Sapporo/Jozankei context
 
@@ -28,12 +29,13 @@ mux/assembly only — all 3D, simulation and rendering is Blender headless.
 | Carve sim + frame render (4181 @ 24 fps) | SCRIPTED (Blender 5.3 headless) | `pipeline/carve/build_carve.py` build/smoke/render | ✅ build + smoke re-run; `carve_fields.npz` byte-identical to pilot |
 | Wood-chip debris overlay (seed 42) | SCRIPTED (PIL) | `pipeline/debris/overlay_debris.py` | ✅ 240-frame subset pixel-identical to pilot |
 | VO clips EN/JP + SFX | MCP-SERVICE (ElevenLabs) | `pipeline/vo/build_el.py` (+ tool/voice/params documented); key missing locally | pilot clips shipped |
-| VO + ambience mix → `timeline_el.json` | SCRIPTED (ffmpeg) | `pipeline/vo/mix_el.py` | ✅ re-mixed; timeline JSON + WAV byte-identical to pilot |
+| VO + ambience mix → `timeline_el.json` | SCRIPTED (ffmpeg) | `pipeline/vo/mix_el.py` | ✅ re-mixed both languages; `timeline_el.json` byte-identical to pilot |
 | Carve finale MP4s (mux narration) | SCRIPTED (ffmpeg) | `pipeline/mux_carve_final.sh` | ✅ subset run; output duration matches shipped 174.2083 s |
 | Hologram element keying (holoG recipe) | SCRIPTED (PIL + ffmpeg) | `pipeline/holo/holo_keying.py` | ✅ full re-run; `posG.mp4` + `holoG_test.mp4` byte-identical to pilot |
 | Hologram frame sampling for the 3D scene | SCRIPTED (ffmpeg) | `pipeline/holo/sample_holo_seq.sh` | ✅ 392 frames @ 512×683 re-sampled |
-| Full 3D scene (optional all-Blender track) | SCRIPTED (Blender headless) | `pipeline/scene/build_full_scene.py` | ✅ full 864-frame render re-run; produced the final cut's scene footage (ornaments + projector + hologram) |
-| Film assembly (title → toast → box → hologram → carve) | SCRIPTED (ffmpeg, drawtext build) | `pipeline/assemble.sh` | ✅ filtergraph smoke-tested on shortened inputs |
+| Full 3D scene (all-Blender track) | SCRIPTED (Blender headless) | `pipeline/scene/build_full_scene.py` | ✅ full 864-frame render re-run; produced the final cut's scene footage (ornaments + projector + hologram) |
+| Film assembly — alternate PixVerse-shot chain (title → toast → box → hologram → carve) | SCRIPTED (ffmpeg, drawtext build) | `pipeline/assemble.sh` | ✅ filtergraph smoke-tested on shortened inputs |
+| Final-cut assembly (3D scene × carve finale) | SCRIPTED (ffmpeg) | `pipeline/assemble_scene.sh` | ✅ produced the shipped `full_scene_{EN,JP}.mp4` (209.42 s = 36 s scene + 174.21 s carve − 0.8 s cross-fade) |
 | PixVerse shots (toast / box / plate) | MCP-SERVICE (PixVerse) | `mcp__pixverse__create_image` / `create_video` calls + prompts documented | outputs committed in `pipeline/assets_input/pixverse/` |
 
 Details, exact commands and environment variables: **[`pipeline/README.md`](../pipeline/README.md)**.
